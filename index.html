@@ -620,18 +620,32 @@ function salvarEdicao(){
 }
 
 // ══════════ ANÁLISE ══════════
+function calcularValoresDiarios(dados){
+  // Vários pontos de coleta na mesma fazenda, no mesmo dia, são amostras do MESMO evento de chuva —
+  // por isso a gente faz a MÉDIA entre eles primeiro. Só depois de ter "o valor do dia" de cada fazenda
+  // é que somamos entre dias diferentes (aí sim é acúmulo real de chuva ao longo do tempo).
+  const grupos = {};
+  dados.forEach(r=>{
+    const chave = r.fazenda+'|'+r.data;
+    if(!grupos[chave]) grupos[chave] = {fazenda:r.fazenda, data:r.data, soma:0, qtd:0};
+    grupos[chave].soma += r.mm;
+    grupos[chave].qtd += 1;
+  });
+  return Object.values(grupos).map(g=> ({fazenda:g.fazenda, data:g.data, valor: g.soma/g.qtd}));
+}
 function iniciarPainelMain(){
   renderFiltrosFazenda();
   const hist = JSON.parse(localStorage.getItem('chuva_hist')||'[]');
   const filFaz = document.getElementById('painel-fazenda').value;
   let filtrado = hist.filter(r=> !filFaz || r.fazenda===filFaz);
+  const diarios = calcularValoresDiarios(filtrado);
   const hoje = new Date().toISOString().slice(0,10);
   const mesAtual = new Date().toISOString().slice(0,7);
-  const mmHoje = filtrado.filter(r=>r.data===hoje).reduce((s,r)=>s+r.mm,0);
-  const mmMes = filtrado.filter(r=>(r.data||'').startsWith(mesAtual)).reduce((s,r)=>s+r.mm,0);
-  const mmAcum = filtrado.reduce((s,r)=>s+r.mm,0);
-  const dias = new Set(filtrado.map(r=>r.data)).size;
-  const media = dias ? (mmAcum/dias).toFixed(1) : '0.0';
+  const mmHoje = diarios.filter(d=>d.data===hoje).reduce((s,d)=>s+d.valor,0);
+  const mmMes = diarios.filter(d=>(d.data||'').startsWith(mesAtual)).reduce((s,d)=>s+d.valor,0);
+  const mmAcum = diarios.reduce((s,d)=>s+d.valor,0);
+  const diasComChuva = diarios.filter(d=>d.valor>0).length;
+  const media = diasComChuva ? (mmAcum/diasComChuva).toFixed(1) : '0.0';
 
   document.getElementById('painel-stats').innerHTML = `
     <div class="stat-card"><div class="lbl">Chuva hoje</div><div class="val azul">${mmHoje.toFixed(1)} mm</div></div>
@@ -640,16 +654,16 @@ function iniciarPainelMain(){
     <div class="stat-card"><div class="lbl">Média por dia c/ chuva</div><div class="val">${media} mm</div></div>
   `;
 
-  desenharGraficoMensal(filtrado);
+  desenharGraficoMensal(diarios);
   desenharComparativoPontos(filtrado);
   window._filtradoAtual = filtrado;
 }
-function desenharGraficoMensal(dados){
+function desenharGraficoMensal(diarios){
   const porMes = {};
-  dados.forEach(r=>{
-    const m = (r.data||'').slice(0,7);
+  diarios.forEach(d=>{
+    const m = (d.data||'').slice(0,7);
     if(!m) return;
-    porMes[m] = (porMes[m]||0) + r.mm;
+    porMes[m] = (porMes[m]||0) + d.valor;
   });
   const meses = Object.keys(porMes).sort();
   const canvas = document.getElementById('chart-mensal');
