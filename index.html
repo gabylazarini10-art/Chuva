@@ -260,8 +260,11 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;backgrou
 <div class="tab-content" id="tabcontent-analise">
   <div class="painel-wrapper">
     <div class="filter-row-painel">
-      <select class="filter-select" id="painel-fazenda" onchange="iniciarPainelMain()"></select>
+      <select class="filter-select" id="painel-fazenda" onchange="painelFazendaMudou()"></select>
+      <select class="filter-select" id="painel-ponto" onchange="iniciarPainelMain()"></select>
     </div>
+
+    <div class="chart-wrap" id="media-ponto-card" style="display:none"></div>
 
     <div id="print-area">
       <div class="print-header"><h2>Relatório de Chuva — Agro Lazarini</h2></div>
@@ -536,6 +539,24 @@ function renderFiltrosFazenda(){
     if([...el.options].some(o=>o.value===atual)) el.value = atual;
   });
 }
+function renderFiltroPonto(){
+  const filFaz = document.getElementById('painel-fazenda').value;
+  const sel = document.getElementById('painel-ponto');
+  const atual = sel.value;
+  if(!filFaz){
+    sel.innerHTML = '<option value="">Selecione uma fazenda p/ filtrar por ponto</option>';
+    sel.disabled = true;
+    return;
+  }
+  sel.disabled = false;
+  const pontos = PONTOS[filFaz] || [];
+  sel.innerHTML = '<option value="">Todos os pontos</option>' + pontos.map(p=>`<option>${p}</option>`).join('');
+  if([...sel.options].some(o=>o.value===atual)) sel.value = atual; else sel.value = '';
+}
+function painelFazendaMudou(){
+  renderFiltroPonto();
+  iniciarPainelMain();
+}
 function iniciarHistoricoMain(){
   renderFiltrosFazenda();
   const meses = new Set();
@@ -635,9 +656,12 @@ function calcularValoresDiarios(dados){
 }
 function iniciarPainelMain(){
   renderFiltrosFazenda();
+  renderFiltroPonto();
   const hist = JSON.parse(localStorage.getItem('chuva_hist')||'[]');
   const filFaz = document.getElementById('painel-fazenda').value;
+  const filPonto = document.getElementById('painel-ponto').value;
   let filtrado = hist.filter(r=> !filFaz || r.fazenda===filFaz);
+  if(filPonto) filtrado = filtrado.filter(r=> r.ponto===filPonto);
   const diarios = calcularValoresDiarios(filtrado);
   const hoje = new Date().toISOString().slice(0,10);
   const mesAtual = new Date().toISOString().slice(0,7);
@@ -653,6 +677,25 @@ function iniciarPainelMain(){
     <div class="stat-card"><div class="lbl">Acumulado total</div><div class="val">${mmAcum.toFixed(1)} mm</div></div>
     <div class="stat-card"><div class="lbl">Média por dia c/ chuva</div><div class="val">${media} mm</div></div>
   `;
+
+  const cardPonto = document.getElementById('media-ponto-card');
+  if(filPonto){
+    const valores = filtrado.map(r=>r.mm);
+    const mediaMedicao = valores.length ? (valores.reduce((s,v)=>s+v,0)/valores.length) : 0;
+    const maior = valores.length ? Math.max(...valores) : 0;
+    cardPonto.style.display = 'block';
+    cardPonto.innerHTML = `
+      <div class="export-section-title" style="margin-bottom:12px">Média do ponto: ${filPonto}</div>
+      <div class="painel-stats" style="margin-bottom:0">
+        <div class="stat-card"><div class="lbl">Média por medição</div><div class="val azul">${mediaMedicao.toFixed(1)} mm</div></div>
+        <div class="stat-card"><div class="lbl">Nº de medições</div><div class="val">${valores.length}</div></div>
+        <div class="stat-card"><div class="lbl">Maior medição</div><div class="val">${maior.toFixed(1)} mm</div></div>
+        <div class="stat-card"><div class="lbl">Acumulado no ponto</div><div class="val">${mmAcum.toFixed(1)} mm</div></div>
+      </div>
+    `;
+  } else {
+    cardPonto.style.display = 'none';
+  }
 
   desenharGraficoMensal(diarios);
   desenharComparativoPontos(filtrado);
