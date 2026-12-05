@@ -1,0 +1,1352 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Aplicações — Agro Lazarini</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#2D6A4F">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Aplicações">
+<style>
+:root{
+  --verde:#2D6A4F;--verde-cl:#40916C;--verde-bg:#D8F3DC;--verde-tx:#1B4332;
+  --ouro:#E9C46A;--tx:#1C1C1C;--tx2:#5C5C5C;--tx3:#9C9C9C;
+  --bg:#F5F4F0;--sf:#fff;--bd:#E0DED8;--r:10px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:var(--bg);color:var(--tx);min-height:100vh}
+
+/* Header */
+.header{background:var(--verde);padding:12px 20px 10px;display:flex;align-items:center;gap:12px;position:sticky;top:0;z-index:50}
+.header-logo{height:44px;width:auto;background:#fff;border-radius:6px;padding:3px 6px;flex-shrink:0}
+.header-text{flex:1}
+.header-text h1{font-size:15px;font-weight:700;color:#fff;letter-spacing:.03em}
+.header-text p{font-size:11px;color:rgba(255,255,255,.7);margin-top:1px}
+
+/* Navegação principal por abas */
+.main-tabs{display:flex;background:var(--sf);border-bottom:2px solid var(--bd);position:sticky;top:68px;z-index:40}
+.main-tab{flex:1;padding:11px 4px;font-size:12px;font-weight:600;background:none;border:none;cursor:pointer;color:var(--tx3);border-bottom:2px solid transparent;margin-bottom:-2px;transition:all .15s;font-family:inherit;display:flex;align-items:center;justify-content:center;gap:5px}
+.main-tab.active{color:var(--verde);border-bottom-color:var(--verde)}
+.main-tab span{font-size:15px}
+
+/* Conteúdo das abas principais */
+.tab-content{display:none}
+.tab-content.active{display:block}
+
+/* Steps */
+.steps{display:flex;justify-content:center;gap:0;padding:14px 20px;background:var(--sf);border-bottom:1px solid var(--bd)}
+.step{display:flex;align-items:center;gap:4px;font-size:11px;color:var(--tx3)}
+.step.active{color:var(--verde);font-weight:600}
+.step.done{color:var(--verde-cl)}
+.step-num{width:20px;height:20px;border-radius:50%;background:var(--bd);color:var(--tx3);font-size:10px;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.step.active .step-num{background:var(--verde);color:#fff}
+.step.done .step-num{background:var(--verde-cl);color:#fff}
+.step-line{width:20px;height:1px;background:var(--bd);margin:0 4px}
+
+/* Pages formulário */
+.page{display:none;padding:20px;max-width:480px;margin:0 auto;animation:fadeIn .2s}
+.page.active{display:block}
+@keyframes fadeIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+
+/* Campos */
+.card{background:var(--sf);border-radius:var(--r);border:1px solid var(--bd);padding:18px;margin-bottom:14px}
+.field-label{font-size:12px;font-weight:600;color:var(--tx2);text-transform:uppercase;letter-spacing:.05em;margin-bottom:10px;display:block}
+.field-label .req{color:#e74c3c;margin-left:2px}
+
+/* Opções radio */
+.options{display:flex;flex-direction:column;gap:8px}
+.opt{display:flex;align-items:center;gap:10px;padding:11px 14px;border:1.5px solid var(--bd);border-radius:8px;cursor:pointer;transition:all .15s;background:var(--sf)}
+.opt:hover{border-color:var(--verde-cl);background:var(--verde-bg)}
+.opt.selected{border-color:var(--verde);background:var(--verde-bg)}
+.opt input[type=radio]{display:none}
+.opt-circle{width:18px;height:18px;border-radius:50%;border:2px solid var(--bd);flex-shrink:0;display:flex;align-items:center;justify-content:center;transition:all .15s}
+.opt.selected .opt-circle{border-color:var(--verde);background:var(--verde)}
+.opt.selected .opt-circle::after{content:'';width:7px;height:7px;border-radius:50%;background:#fff}
+.opt-label{font-size:13px;font-weight:500}
+
+/* Grid 2 colunas para tipos */
+.opts-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.opts-grid .opt{flex-direction:column;text-align:center;padding:14px 8px;gap:6px}
+.opts-grid .opt-icon{font-size:22px}
+.opts-grid .opt-label{font-size:11px;font-weight:600}
+
+/* Inputs */
+.inp{width:100%;padding:12px 14px;font-size:14px;border:1.5px solid var(--bd);border-radius:8px;background:var(--sf);color:var(--tx);outline:none;font-family:inherit;transition:border .15s}
+.inp:focus{border-color:var(--verde)}
+.inp-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+
+/* Botões */
+.btn-wrap{display:flex;gap:10px;margin-top:6px}
+.btn{flex:1;padding:14px;font-size:14px;font-weight:600;border:none;border-radius:10px;cursor:pointer;transition:all .15s;font-family:inherit}
+.btn-back{background:var(--sf);border:1.5px solid var(--bd);color:var(--tx2)}
+.btn-back:hover{background:var(--bg)}
+.btn-next{background:var(--verde);color:#fff}
+.btn-next:hover{background:var(--verde-cl)}
+.btn-next:disabled{background:var(--bd);color:var(--tx3);cursor:not-allowed}
+.btn-submit{background:var(--ouro);color:#1a1a00;font-size:15px}
+.btn-submit:hover{background:#d4a830}
+
+/* Resumo */
+.resumo-item{display:flex;justify-content:space-between;align-items:flex-start;padding:10px 0;border-bottom:1px solid var(--bd);gap:10px}
+.resumo-item:last-child{border-bottom:none}
+.resumo-label{font-size:11px;color:var(--tx3);text-transform:uppercase;letter-spacing:.04em;flex-shrink:0}
+.resumo-val{font-size:13px;font-weight:600;color:var(--tx);text-align:right}
+
+/* Sucesso */
+.success{text-align:center;padding:30px 20px}
+.success-icon{font-size:56px;margin-bottom:14px}
+.success h2{font-size:20px;font-weight:700;color:var(--verde);margin-bottom:6px}
+.success p{font-size:13px;color:var(--tx2);margin-bottom:20px;line-height:1.6}
+.btn-novo{background:var(--verde);color:#fff;border:none;padding:14px 28px;border-radius:10px;font-size:14px;font-weight:600;cursor:pointer;font-family:inherit}
+
+/* ====== ABA HISTÓRICO ====== */
+.hist-wrapper{max-width:480px;margin:0 auto;padding:16px 16px 80px}
+.hist-toolbar{background:var(--sf);border:1px solid var(--bd);border-radius:var(--r);padding:12px;margin-bottom:12px}
+.search-inp{width:100%;padding:9px 12px;font-size:12px;border:1.5px solid var(--bd);border-radius:8px;background:var(--sf);color:var(--tx);outline:none;font-family:inherit;margin-bottom:8px}
+.search-inp:focus{border-color:var(--verde)}
+.filter-row{display:flex;gap:6px;flex-wrap:wrap}
+.filter-select{flex:1;min-width:100px;padding:7px 10px;font-size:11px;border:1px solid var(--bd);border-radius:7px;background:var(--sf);color:var(--tx);font-family:inherit}
+.hist-count{font-size:11px;color:var(--tx3);margin:6px 0 10px}
+
+.hist-item{background:var(--sf);border:1px solid var(--bd);border-radius:var(--r);padding:13px;margin-bottom:8px;position:relative}
+.hist-top{font-weight:600;font-size:13px;margin-bottom:4px;color:var(--verde)}
+.hist-det{color:var(--tx2);line-height:1.7;font-size:12px}
+.hist-actions{display:flex;gap:6px;margin-top:8px}
+.btn-edit{font-size:11px;font-weight:600;background:var(--verde-bg);color:var(--verde-tx);border:1px solid var(--verde-cl);border-radius:6px;padding:5px 10px;cursor:pointer;font-family:inherit}
+.btn-edit:hover{background:var(--verde);color:#fff}
+.btn-del{font-size:11px;font-weight:600;background:#FFF0F0;color:#c0392b;border:1px solid #FFCCCC;border-radius:6px;padding:5px 10px;cursor:pointer;font-family:inherit}
+.btn-del:hover{background:#c0392b;color:#fff}
+
+/* FAB novo abastecimento */
+.fab{position:fixed;bottom:24px;right:20px;background:var(--ouro);color:#1a1a00;border:none;width:56px;height:56px;border-radius:50%;font-size:28px;cursor:pointer;box-shadow:0 4px 16px rgba(0,0,0,.25);z-index:100;display:flex;align-items:center;justify-content:center;font-weight:700;transition:transform .15s}
+.fab:hover{transform:scale(1.07)}
+
+/* Modal edição */
+.modal-bg{display:none;position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:200;align-items:flex-end;justify-content:center}
+.modal-bg.open{display:flex}
+.modal{background:var(--sf);border-radius:16px 16px 0 0;width:100%;max-width:480px;max-height:90vh;overflow-y:auto;padding:20px}
+.modal h3{font-size:15px;font-weight:700;margin-bottom:16px;display:flex;justify-content:space-between;align-items:center}
+.modal-close{background:none;border:none;font-size:22px;cursor:pointer;color:var(--tx3);padding:0}
+.modal-field{margin-bottom:12px}
+.modal-field label{display:block;font-size:11px;font-weight:600;color:var(--tx2);text-transform:uppercase;letter-spacing:.05em;margin-bottom:5px}
+.btn-save{width:100%;padding:14px;font-size:14px;font-weight:700;background:var(--verde);color:#fff;border:none;border-radius:10px;cursor:pointer;font-family:inherit;margin-top:8px}
+.btn-save:hover{background:var(--verde-cl)}
+
+/* ====== ABA ANÁLISE ====== */
+.painel-wrapper{max-width:480px;margin:0 auto;padding:16px}
+.painel-stats{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:16px}
+.filter-row-painel{display:flex;gap:6px;margin-bottom:12px;flex-wrap:wrap}
+
+/* Exportação */
+.export-section{background:var(--sf);border:1px solid var(--bd);border-radius:10px;padding:14px;margin-bottom:12px}
+.export-section-title{font-size:11px;font-weight:700;color:var(--tx3);text-transform:uppercase;letter-spacing:.05em;margin-bottom:10px}
+.export-option{display:flex;align-items:center;gap:10px;padding:10px 12px;border:1.5px solid var(--bd);border-radius:8px;margin-bottom:8px;cursor:pointer;transition:all .15s}
+.export-option:hover{border-color:var(--verde-cl);background:var(--verde-bg)}
+.export-option input[type=checkbox]{width:16px;height:16px;accent-color:var(--verde);cursor:pointer;flex-shrink:0}
+.export-option-label{font-size:12px;font-weight:500}
+.export-option-desc{font-size:10px;color:var(--tx3);margin-top:1px}
+.btn-export-full{width:100%;padding:13px;font-size:14px;font-weight:700;background:var(--verde);color:#fff;border:none;border-radius:10px;cursor:pointer;font-family:inherit;margin-top:4px;transition:background .15s}
+.btn-export-full:hover{background:var(--verde-cl)}
+.btn-export-full.ouro{background:var(--ouro);color:#1a1a00}
+.btn-export-full.ouro:hover{background:#d4a830}
+.export-filter-tag{display:inline-flex;align-items:center;gap:4px;background:var(--verde-bg);color:var(--verde-tx);padding:3px 8px;border-radius:99px;font-size:10px;font-weight:600;margin:2px 2px 6px}
+
+/* QR */
+.qr-wrap{text-align:center;padding:10px 0 20px}
+#qrcode{display:inline-block;padding:12px;background:#fff;border-radius:8px;border:1px solid var(--bd)}
+.qr-hint{font-size:11px;color:var(--tx3);margin-top:10px}
+
+/* Sub-abas análise */
+.sub-tab-bar{display:flex;gap:0;border-bottom:2px solid var(--bd);margin-bottom:14px}
+.sub-tab-btn{flex:1;padding:9px 4px;font-size:12px;font-weight:600;background:none;border:none;cursor:pointer;color:var(--tx3);border-bottom:2px solid transparent;margin-bottom:-2px;transition:all .15s;font-family:inherit}
+.sub-tab-btn.active{color:var(--verde);border-bottom-color:var(--verde)}
+
+/* Checkbox multi-seleção talhão */
+.opt-check{display:flex;align-items:center;gap:10px;padding:10px 12px;border:1.5px solid var(--bd);border-radius:9px;margin-bottom:7px;cursor:pointer;background:var(--sf);transition:all .15s;-webkit-tap-highlight-color:transparent}
+.opt-check.selected{background:var(--verde-bg);border-color:var(--verde)}
+.opt-check-box{width:18px;height:18px;border-radius:5px;border:2px solid var(--bd);flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:12px;background:#fff;transition:all .15s}
+.opt-check.selected .opt-check-box{background:var(--verde);border-color:var(--verde);color:#fff}
+
+/* PDF / Impressão */
+@media print {
+  body * { visibility: hidden; }
+  #print-area, #print-area * { visibility: visible; }
+  #print-area {
+    position: absolute; top: 0; left: 0;
+    width: 100%; padding: 20px;
+    font-size: 13pt;
+  }
+  .painel-stats {
+    display: grid !important;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 20px;
+  }
+  .card {
+    page-break-inside: avoid;
+    border: 1px solid #ccc !important;
+    padding: 14px !important;
+    margin-bottom: 16px !important;
+    border-radius: 8px !important;
+  }
+  canvas { max-width: 100% !important; }
+  .print-header { display: block !important; }
+  /* Barras de progresso ficam visíveis */
+  [style*="border-radius:99px"] { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  @page { margin: 15mm; size: A4 portrait; }
+}
+.print-header { display: none; }
+
+/* ====== LAYOUT RESPONSIVO: COMPUTADOR ====== */
+@media screen and (min-width:860px){
+  .main-tabs{justify-content:center}
+  .main-tab{max-width:220px}
+  .page{max-width:680px;padding:28px 24px}
+  .hist-wrapper,.painel-wrapper{max-width:1180px;padding:24px 32px 80px}
+  .cfg-wrap{max-width:820px !important;padding:24px 16px !important}
+  #hist-lista-main{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:12px;align-items:start}
+  #hist-lista-main .hist-item{margin-bottom:0}
+  .hist-toolbar .search-inp{max-width:520px}
+  .painel-stats{grid-template-columns:repeat(4,1fr)}
+  #print-area{display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:start}
+  #print-area>.print-header,#print-area>.painel-stats,#print-area>#painel-lista{grid-column:1/-1}
+  #print-area>.card{margin-bottom:0 !important}
+  #subtab-content-exportar,#subtab-content-qr{max-width:680px;margin:0 auto}
+  .modal-bg{align-items:center}
+  .modal{border-radius:16px;max-width:560px}
+  .fab{right:max(24px,calc((100vw - 1180px)/2 + 24px))}
+}
+/* ====== LAYOUT RESPONSIVO: CELULAR PEQUENO ====== */
+@media screen and (max-width:380px){
+  .page{padding:14px}
+  .hist-wrapper,.painel-wrapper{padding:12px 10px 80px}
+  .painel-stats{gap:6px}
+}
+</style>
+<style>.btn-inicio{display:flex;align-items:center;justify-content:center;width:34px;height:34px;border-radius:8px;background:rgba(255,255,255,.16);color:#fff;text-decoration:none;font-size:22px;font-weight:700;flex-shrink:0;line-height:1}.btn-inicio:active{background:rgba(255,255,255,.3)}</style>
+</head>
+<body>
+<style>
+/* ====== EXTRAS DO APP DE APLICAÇÕES ====== */
+.prod-row{border:1.5px solid var(--bd);border-radius:9px;padding:10px 12px;margin-bottom:8px;background:var(--sf)}
+.prod-row.selected{border-color:var(--verde);background:var(--verde-bg)}
+.prod-head{display:flex;align-items:center;gap:10px;cursor:pointer}
+.prod-dose{display:none;margin-top:8px;gap:8px;align-items:center}
+.prod-row.selected .prod-dose{display:flex}
+.prod-dose .inp{padding:9px 10px;font-size:14px}
+.prod-total{font-size:11px;color:var(--verde-tx);font-weight:600;white-space:nowrap}
+.area-box{display:flex;justify-content:space-between;align-items:center;background:var(--verde-bg);border-radius:8px;padding:10px 12px;margin-top:10px;font-size:13px}
+.chip{display:inline-block;background:var(--verde-bg);color:var(--verde-tx);border-radius:99px;padding:2px 8px;font-size:11px;font-weight:600;margin:2px 3px 2px 0}
+.hint{font-size:11px;color:var(--tx3);margin-top:6px;line-height:1.5}
+.cfg-item{display:flex;align-items:center;gap:8px;padding:8px 10px;border:1px solid var(--bd);border-radius:7px;margin-bottom:6px;font-size:13px;background:#fff}
+.cfg-item b{flex:1}
+.cfg-item small{color:var(--tx3)}
+.cfg-item button{background:none;border:none;color:#e74c3c;font-size:16px;cursor:pointer}
+.prod-row:not(.selected) .opt-check-box,.opt-check:not(.selected) .opt-check-box{color:transparent}
+</style>
+
+<!-- HEADER -->
+<div class="header">
+  <a class="btn-inicio" href="./" title="Voltar ao início" aria-label="Início">‹</a>
+  <img class="header-logo" src="logo.jpg" alt="Agro Lazarini">
+  <div class="header-text">
+    <h1>Controle de Aplicações</h1>
+    <p>Agro Lazarini</p>
+  </div>
+</div>
+
+<div id="alerta-estoque" style="display:none"></div>
+
+<!-- ABAS PRINCIPAIS -->
+<div class="main-tabs">
+  <button class="main-tab" id="maintab-historico" onclick="trocarMainTab('historico')"><span>📋</span> Histórico</button>
+  <button class="main-tab active" id="maintab-novo" onclick="trocarMainTab('novo')"><span>➕</span> Nova</button>
+  <button class="main-tab" id="maintab-estoque" onclick="trocarMainTab('estoque')"><span>📦</span> Estoque</button>
+  <button class="main-tab" id="maintab-config" onclick="trocarMainTab('config')"><span>⚙️</span> Config</button>
+</div>
+
+<!-- ═══════ ABA: HISTÓRICO ═══════ -->
+<div class="tab-content" id="tabcontent-historico">
+  <div class="hist-wrapper">
+    <div class="hist-toolbar">
+      <input class="search-inp" type="search" id="hist-busca" placeholder="🔍 Buscar produto, talhão, operador, máquina..." oninput="renderHistoricoMain()">
+      <div class="filter-row" style="flex-wrap:wrap;gap:6px;align-items:center">
+        <select class="filter-select" id="hist-fil-fazenda" onchange="renderHistoricoMain()"><option value="">Todas as fazendas</option></select>
+        <select class="filter-select" id="hist-fil-produto" onchange="renderHistoricoMain()"><option value="">Todos os produtos</option></select>
+        <div style="display:flex;align-items:center;gap:4px;flex:1;min-width:200px">
+          <input class="filter-select" type="date" id="hist-data-ini" onchange="renderHistoricoMain()" style="flex:1">
+          <span style="font-size:11px;color:var(--tx3)">até</span>
+          <input class="filter-select" type="date" id="hist-data-fim" onchange="renderHistoricoMain()" style="flex:1">
+        </div>
+      </div>
+    </div>
+    <div class="hist-count" id="hist-count-main"></div>
+    <div id="hist-resumo"></div>
+    <div id="hist-lista-main"></div>
+    <div style="text-align:center;margin-top:14px">
+      <button class="btn-novo" style="font-size:12px;padding:9px 16px" onclick="exportarExcel()">⬇ Baixar Excel (.xls) do filtro</button>
+    </div>
+  </div>
+  <button class="fab" onclick="trocarMainTab('novo')" title="Nova aplicação">+</button>
+</div>
+
+<!-- ═══════ ABA: NOVA APLICAÇÃO ═══════ -->
+<div class="tab-content active" id="tabcontent-novo">
+  <div class="steps" id="steps-bar"></div>
+
+  <!-- PG 1: Fazenda + Data + Operador -->
+  <div class="page active" id="pg1">
+    <div class="card">
+      <span class="field-label">Fazenda <span class="req">*</span></span>
+      <div class="options" id="opts-fazenda"></div>
+    </div>
+    <div class="card">
+      <span class="field-label">Data <span class="req">*</span></span>
+      <input class="inp" type="date" id="data">
+      <span class="field-label" style="margin-top:14px">Safra</span>
+      <select class="inp" id="safra"></select>
+      <span class="field-label" style="margin-top:14px">Operador <span class="req">*</span></span>
+      <input class="inp" type="text" id="operador" placeholder="Nome do operador" list="operadores-sugestoes">
+      <datalist id="operadores-sugestoes"></datalist>
+    </div>
+    <div class="btn-wrap"><button class="btn btn-next" onclick="irPara(2)">Próximo →</button></div>
+  </div>
+
+  <!-- PG 2: Talhões + Área -->
+  <div class="page" id="pg2">
+    <div class="card">
+      <span class="field-label">Talhões aplicados <span class="req">*</span></span>
+      <div id="opts-talhao"></div>
+      <input class="inp" type="text" id="talhao-livre" placeholder="Outro talhão / área (opcional)" style="margin-top:4px">
+      <div class="area-box">
+        <span>Área aplicada (ha) <span class="req" style="color:#e74c3c">*</span></span>
+        <input class="inp" type="number" inputmode="decimal" step="any" min="0" id="area" style="width:110px;text-align:right;padding:8px 10px" placeholder="0">
+      </div>
+      <p class="hint">A área soma sozinha os talhões marcados (pela área cadastrada). Se aplicou só parte, corrija o número.</p>
+    </div>
+    <div class="btn-wrap">
+      <button class="btn btn-back" onclick="irPara(1)">← Voltar</button>
+      <button class="btn btn-next" onclick="irPara(3)">Próximo →</button>
+    </div>
+  </div>
+
+  <!-- PG 3: Produtos + Doses -->
+  <div class="page" id="pg3">
+    <div class="card">
+      <span class="field-label">Produtos da calda <span class="req">*</span></span>
+      <p class="hint" style="margin:-4px 0 10px">Marque cada produto e informe a dose por hectare.</p>
+      <input class="search-inp" type="search" id="busca-produto" placeholder="🔍 Buscar produto..." oninput="renderOpcoesProduto()">
+      <div id="opts-produto"></div>
+      <p class="hint">Produto não está na lista? Cadastre em ⚙️ Config.</p>
+    </div>
+    <div class="card">
+      <span class="field-label">Volume de calda (L/ha)</span>
+      <input class="inp" type="number" inputmode="decimal" step="any" min="0" id="calda" placeholder="Ex: 100 (opcional)">
+    </div>
+    <div class="btn-wrap">
+      <button class="btn btn-back" onclick="irPara(2)">← Voltar</button>
+      <button class="btn btn-next" onclick="irPara(4)">Próximo →</button>
+    </div>
+  </div>
+
+  <!-- PG 4: Máquina -->
+  <div class="page" id="pg4">
+    <div class="card">
+      <span class="field-label">Máquina <span class="req">*</span></span>
+      <div class="options" id="opts-maquina"></div>
+      <input class="inp" type="text" id="maquina-outra" placeholder="Outra (ex: DRONE TERCEIRO, AVIÃO)" style="margin-top:10px">
+    </div>
+    <div class="card">
+      <span class="field-label">Observação</span>
+      <input class="inp" type="text" id="obs" placeholder="Clima, alvo, receituário... (opcional)">
+    </div>
+    <div class="btn-wrap">
+      <button class="btn btn-back" onclick="irPara(3)">← Voltar</button>
+      <button class="btn btn-next" onclick="irPara(5)">Revisar →</button>
+    </div>
+  </div>
+
+  <!-- PG 5: Resumo -->
+  <div class="page" id="pg5">
+    <div class="card">
+      <span class="field-label">Resumo da aplicação</span>
+      <div id="resumo"></div>
+    </div>
+    <div class="btn-wrap">
+      <button class="btn btn-back" onclick="irPara(4)">← Corrigir</button>
+      <button class="btn btn-submit" onclick="enviar()">✔ Confirmar</button>
+    </div>
+  </div>
+
+  <!-- PG 6: Sucesso -->
+  <div class="page" id="pg6">
+    <div class="success">
+      <div class="success-icon">✅</div>
+      <h2>Registrada!</h2>
+      <p>Aplicação salva com sucesso.</p>
+      <button class="btn-novo" onclick="novoRegistro()">+ Nova aplicação</button>
+      <br><br>
+      <button class="btn-novo" style="background:var(--sf);color:var(--verde);border:2px solid var(--verde)" onclick="trocarMainTab('historico')">Ver histórico</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════ ABA: ESTOQUE (módulo de estoque encaixa aqui) ═══════ -->
+<div class="tab-content" id="tabcontent-estoque">
+  <div class="cfg-wrap" style="padding:16px;max-width:480px;margin:0 auto">
+    <div id="estoque-root">
+      <div class="card"><span class="field-label">📦 Estoque de produtos</span>
+        <p style="font-size:12px;color:var(--tx2)">Em construção: entradas, saldo por produto e alerta de estoque baixo.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════ ABA: CONFIG ═══════ -->
+<div class="tab-content" id="tabcontent-config">
+  <div class="cfg-wrap" style="padding:16px;max-width:480px;margin:0 auto">
+    <div class="card">
+      <span class="field-label">🧪 Produtos</span>
+      <div id="cfg-produtos"></div>
+      <div style="display:flex;gap:6px;margin-top:10px;flex-wrap:wrap">
+        <input class="inp" type="text" id="cfg-prod-nome" placeholder="Nome do produto" style="flex:2;min-width:160px">
+        <select class="inp" id="cfg-prod-un" style="flex:0 0 80px"><option>L</option><option>kg</option></select>
+        <input class="inp" type="number" inputmode="decimal" step="any" min="0" id="cfg-prod-min" placeholder="Mínimo" style="flex:1;min-width:80px" title="Estoque mínimo para alerta">
+      </div>
+      <button class="btn-novo" style="width:100%;font-size:13px;margin-top:8px" onclick="adicionarProduto()">+ Adicionar produto</button>
+      <p class="hint">Unidade: L para líquidos, kg para sólidos. Mínimo é usado no alerta de estoque.</p>
+    </div>
+
+    <div class="card">
+      <span class="field-label">🌱 Safras</span>
+      <div id="cfg-safras"></div>
+      <div style="display:flex;gap:8px;margin-top:10px">
+        <input class="inp" type="text" id="cfg-safra-nova" placeholder="Ex: 26/27" style="flex:1">
+        <button class="btn-novo" style="padding:0 16px;font-size:13px" onclick="adicionarSafra()">+ Add</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <span class="field-label">📍 Talhões por fazenda</span>
+      <select class="filter-select" id="cfg-tal-fazenda" style="width:100%;margin-bottom:8px" onchange="renderCfgTalhoes()"></select>
+      <div id="cfg-talhoes"></div>
+      <div style="display:flex;gap:6px;margin-top:10px">
+        <input class="inp" type="text" id="cfg-tal-nome" placeholder="Nome do talhão (ex: Talhão 5)" style="flex:2">
+        <input class="inp" type="number" inputmode="decimal" step="any" min="0" id="cfg-tal-area" placeholder="Área (ha)" style="flex:1;min-width:80px">
+      </div>
+      <button class="btn-novo" style="width:100%;font-size:13px;margin-top:8px" onclick="adicionarTalhao()">+ Adicionar talhão</button>
+      <p class="hint">Os talhões cadastrados no Abastecimento aparecem aqui automaticamente (🔗). Os que você adicionar aqui valem só para as aplicações.</p>
+    </div>
+
+    <div class="card" style="background:#F1F8F4">
+      <span class="field-label">📍 Fazendas, talhões e máquinas</span>
+      <p style="font-size:12px;color:var(--tx2);line-height:1.6">Vêm do app de <b>Abastecimento</b> (mesmo cadastro). Para incluir talhão, área ou máquina, edite lá em ⚙️ Config e aqui atualiza sozinho.</p>
+      <p class="hint" id="cfg-origem"></p>
+    </div>
+
+    <div class="card" style="background:#E8F4FB;border-color:#90CAF9">
+      <span class="field-label">🔄 Sincronização Online</span>
+      <p id="sync-status" style="font-size:12px;color:var(--tx2);margin:6px 0 10px">⚪ Verificando...</p>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <button class="btn-novo" style="font-size:12px;padding:8px 14px;background:var(--sf);color:var(--verde);border:1.5px solid var(--verde)" onclick="sincronizarPendentes()">↻ Sincronizar agora</button>
+        <button class="btn-novo" style="font-size:12px;padding:8px 14px;background:var(--sf);color:var(--tx2);border:1.5px solid var(--bd)" onclick="alterarSenha()">🔒 Alterar senha</button>
+      </div>
+      <p style="font-size:10px;color:var(--tx3);margin-top:10px">Todos os aparelhos compartilham o histórico. Sem internet, a aplicação fica guardada no celular e é enviada quando a conexão voltar.</p>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: SENHA -->
+<div class="modal-bg" id="modal-senha">
+  <div class="modal" style="padding-bottom:24px">
+    <h3>🔒 Acesso restrito <button class="modal-close" onclick="fecharSenha()">✕</button></h3>
+    <p style="font-size:12px;color:var(--tx2);margin-bottom:14px">Digite a senha para acessar esta área.</p>
+    <div class="modal-field"><label>Senha</label>
+      <input class="inp" type="password" id="senha-input" autocomplete="off" onkeydown="if(event.key==='Enter')validarSenha()">
+    </div>
+    <p id="senha-erro" style="font-size:11px;color:#e74c3c;display:none;margin-bottom:8px">Senha incorreta. Tente novamente.</p>
+    <button class="btn-novo" style="width:100%;border-radius:8px;padding:12px" onclick="validarSenha()">Entrar</button>
+  </div>
+</div>
+
+<!-- MODAL: EDIÇÃO -->
+<div class="modal-bg" id="modal-edit">
+  <div class="modal">
+    <h3>Editar aplicação <button class="modal-close" onclick="fecharEdicao()">✕</button></h3>
+    <input type="hidden" id="edit-id">
+    <div class="modal-field"><label>Data</label><input class="inp" type="date" id="edit-data"></div>
+    <div class="modal-field"><label>Área (ha)</label><input class="inp" type="number" step="any" min="0" id="edit-area"></div>
+    <div class="modal-field"><label>Doses (por ha)</label><div id="edit-produtos"></div></div>
+    <div class="modal-field"><label>Volume de calda (L/ha)</label><input class="inp" type="number" step="any" min="0" id="edit-calda"></div>
+    <div class="modal-field"><label>Máquina</label><input class="inp" type="text" id="edit-maquina"></div>
+    <div class="modal-field"><label>Operador</label><input class="inp" type="text" id="edit-operador"></div>
+    <div class="modal-field"><label>Observação</label><input class="inp" type="text" id="edit-obs"></div>
+    <button class="btn-save" onclick="salvarEdicao()">💾 Salvar alterações</button>
+  </div>
+</div>
+
+<script>
+// ══════════ UTIL ══════════
+function escHtml(t){ return String(t==null?'':t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function num(v){ const n=parseFloat(String(v==null?'':v).replace(',','.')); return isNaN(n)?0:n; }
+function fmtN(n,d){ return (Number(n)||0).toLocaleString('pt-BR',{maximumFractionDigits:d==null?2:d}); }
+function hojeISO(){ const d=new Date(); d.setMinutes(d.getMinutes()-d.getTimezoneOffset()); return d.toISOString().split('T')[0]; }
+function fmtData(iso){ return iso ? iso.split('-').reverse().join('/') : '—'; }
+function lerLS(k,padrao){ try{ const v=JSON.parse(localStorage.getItem(k)||'null'); return v==null?padrao:v; }catch(e){ return padrao; } }
+function gravarLS(k,v){ localStorage.setItem(k, JSON.stringify(v)); }
+function getHist(){ return lerLS('apl_hist',[]); }
+function setHist(h){ gravarLS('apl_hist',h); if(typeof window.onAplicacoesMudou==='function'){ try{ window.onAplicacoesMudou(); }catch(e){ console.warn(e); } } }
+function marcarPendente(reg){ const p=lerLS('apl_pendentes',[]).filter(x=>x.id!==reg.id); p.push(reg); gravarLS('apl_pendentes',p); }
+function chamarQuandoPronto(nome, args, n){ if(typeof window[nome]==='function') window[nome](...args); else if((n||0)>0) setTimeout(()=>chamarQuandoPronto(nome,args,n-1),1000); }
+
+// ══════════ CADASTROS ══════════
+// Fazendas / talhões / máquinas: lidos (só leitura) do app de Abastecimento (Firebase config/).
+// Cópia local para funcionar offline.
+const FAZENDAS_PADRAO = ['São José 1','São José 2','Minuano'];
+const MAQUINAS_PADRAO = ['PULVERIZADOR MICRON - COMBAT 600 GT 01','PULVERIZADOR MICRON - COMBAT 600 GT 02','PULVERIZADOR JACTO - UNIPORTE 3030','PULVERIZADOR COLUMBIA - CROSS 2000 L'];
+const TIPOS_MAQUINA = ['PULVERIZADOR','TRATOR'];
+function baseDoAbastecimento(){
+  // Mesmo app (mesmo endereço): aproveita o cadastro que o Abastecimento já guardou neste aparelho
+  const l=lerLS('abast_listas',null), ta=lerLS('abast_talhoes',null), b=lerLS('abast_bens',null);
+  if(!l && !ta && !b) return null;
+  return {fazendas:(l&&l.fazendas)||FAZENDAS_PADRAO.slice(), talhoes:ta||{}, bens:b||{PULVERIZADOR:MAQUINAS_PADRAO.slice()}, safras:(l&&l.safras)||['25/26','26/27','27/28']};
+}
+let BASE = lerLS('apl_base', null) || baseDoAbastecimento() || {fazendas:FAZENDAS_PADRAO.slice(), talhoes:{}, bens:{PULVERIZADOR:MAQUINAS_PADRAO.slice()}, safras:['25/26','26/27','27/28']};
+window.BASE = BASE;
+
+// Produtos e safras: cadastro próprio deste app (Firebase apl_config/).
+const PRODUTOS_PADRAO = [
+  {id:'p1', nome:'GLIFOSATO', unidade:'L', minimo:0},
+  {id:'p2', nome:'2,4-D', unidade:'L', minimo:0},
+  {id:'p3', nome:'ÓLEO MINERAL', unidade:'L', minimo:0},
+];
+let PRODUTOS = lerLS('apl_produtos', null) || PRODUTOS_PADRAO.slice();
+let SAFRAS = lerLS('apl_safras', null) || null; // null = usa as safras do Abastecimento
+window.PRODUTOS = PRODUTOS;
+if(!localStorage.getItem('apl_produtos')) gravarLS('apl_produtos', PRODUTOS);
+window.FAZENDAS = BASE.fazendas;
+
+function getSafras(){ return (SAFRAS && SAFRAS.length) ? SAFRAS : (BASE.safras||[]); }
+let TALHOES_APL = lerLS('apl_talhoes', {}); // talhões cadastrados neste app (somam aos do Abastecimento)
+function getTalhoes(faz){
+  const norm=t=>typeof t==='object'?t:{nome:t,area:''};
+  const base=((BASE.talhoes||{})[faz]||[]).map(norm);
+  const nomes=new Set(base.map(t=>t.nome));
+  return base.concat((TALHOES_APL[faz]||[]).map(norm).filter(t=>!nomes.has(t.nome)).map(t=>({...t,proprio:true})));
+}
+function salvarTalhoesApl(){
+  gravarLS('apl_talhoes', TALHOES_APL);
+  chamarQuandoPronto('salvarConfigRemoto', ['talhoes', TALHOES_APL], 5);
+}
+function getMaquinas(){
+  const out=[]; TIPOS_MAQUINA.forEach(t=>(BASE.bens[t]||[]).forEach(b=>out.push(b)));
+  return out.length?out:MAQUINAS_PADRAO;
+}
+function salvarProdutos(){
+  gravarLS('apl_produtos', PRODUTOS);
+  chamarQuandoPronto('salvarConfigRemoto', ['produtos', PRODUTOS], 5);
+}
+function salvarSafras(){
+  gravarLS('apl_safras', SAFRAS);
+  chamarQuandoPronto('salvarConfigRemoto', ['safras', SAFRAS], 5);
+}
+
+// ══════════ ESTADO DO FORMULÁRIO ══════════
+const form = {fazenda:'', data:'', safra:'', operador:'', talhoes:[], areaHa:0, produtos:{}, volumeCalda:'', maquina:'', obs:''};
+// form.produtos = { produtoId: dose }
+let paginaAtual = 1;
+document.getElementById('data').value = hojeISO();
+
+// ══════════ RENDER DE OPÇÕES ══════════
+function renderOpcoesFazenda(){
+  document.getElementById('opts-fazenda').innerHTML = (BASE.fazendas||[]).map(f=>
+    `<label class="opt${form.fazenda===f?' selected':''}" onclick='selFazenda(this,${JSON.stringify(f)})'><input type="radio" name="fazenda"><div class="opt-circle"></div><span class="opt-label">${escHtml(f)}</span></label>`
+  ).join('');
+  const opts = (BASE.fazendas||[]).map(f=>`<option>${escHtml(f)}</option>`).join('');
+  const el=document.getElementById('hist-fil-fazenda'); const v=el.value;
+  el.innerHTML='<option value="">Todas as fazendas</option>'+opts; el.value=v;
+}
+function selFazenda(el, f){
+  el.closest('.options').querySelectorAll('.opt').forEach(o=>o.classList.remove('selected'));
+  el.classList.add('selected');
+  if(form.fazenda!==f){ form.fazenda=f; form.talhoes=[]; }
+}
+function renderOpcoesSafra(){
+  const el=document.getElementById('safra'); const v=el.value||form.safra;
+  const s=getSafras();
+  el.innerHTML='<option value="">—</option>'+s.map(x=>`<option value="${escHtml(x)}">Safra ${escHtml(x)}</option>`).join('');
+  if(v && s.includes(v)) el.value=v; else if(s.length) el.value=s[0];
+}
+function renderOperadores(){
+  const nomes=[...new Set(getHist().map(r=>r.operador).filter(Boolean))].slice(0,30);
+  document.getElementById('operadores-sugestoes').innerHTML=nomes.map(n=>`<option value="${escHtml(n)}">`).join('');
+}
+function renderOpcoesTalhao(){
+  const lista=getTalhoes(form.fazenda);
+  const cont=document.getElementById('opts-talhao');
+  if(!lista.length){ cont.innerHTML='<p class="hint" style="margin-bottom:8px">Nenhum talhão cadastrado para '+escHtml(form.fazenda)+'. Cadastre em ⚙️ Config → Talhões, ou descreva abaixo e informe a área.'+(window.SYNC&&window.SYNC.ativo?'':' (Sem conexão com a nuvem: os talhões do Abastecimento ainda não foram carregados.)')+'</p>'; return; }
+  cont.innerHTML=lista.map((t,i)=>{
+    const sel=form.talhoes.includes(t.nome);
+    return `<div class="opt-check${sel?' selected':''}" onclick="toggleTalhao(this,${i})">
+      <div class="opt-check-box">✓</div>
+      <span style="font-size:13px;font-weight:500;flex:1">${escHtml(t.nome)}</span>
+      <span style="font-size:12px;color:var(--tx3)">${t.area?fmtN(num(t.area))+' ha':''}</span>
+    </div>`;
+  }).join('');
+}
+function toggleTalhao(el, i){
+  const t=getTalhoes(form.fazenda)[i]; if(!t) return;
+  el.classList.toggle('selected');
+  if(el.classList.contains('selected')){ if(!form.talhoes.includes(t.nome)) form.talhoes.push(t.nome); }
+  else form.talhoes=form.talhoes.filter(x=>x!==t.nome);
+  const soma=getTalhoes(form.fazenda).filter(x=>form.talhoes.includes(x.nome)).reduce((a,x)=>a+num(x.area),0);
+  if(soma>0) document.getElementById('area').value=Math.round(soma*100)/100;
+  else if(!form.talhoes.length) document.getElementById('area').value='';
+  atualizarTotaisProduto();
+}
+function renderOpcoesProduto(){
+  const busca=(document.getElementById('busca-produto').value||'').toLowerCase();
+  const lista=[...PRODUTOS].sort((a,b)=>{
+    const sa=form.produtos[a.id]!==undefined, sb=form.produtos[b.id]!==undefined;
+    return (sb-sa)||a.nome.localeCompare(b.nome);
+  }).filter(p=>!busca||p.nome.toLowerCase().includes(busca)||form.produtos[p.id]!==undefined);
+  document.getElementById('opts-produto').innerHTML = lista.length ? lista.map(p=>{
+    const sel=form.produtos[p.id]!==undefined;
+    return `<div class="prod-row${sel?' selected':''}" data-id="${escHtml(p.id)}">
+      <div class="prod-head" onclick="toggleProduto('${escHtml(p.id)}')">
+        <div class="opt-check-box">✓</div>
+        <span style="font-size:13px;font-weight:600;flex:1">${escHtml(p.nome)}</span>
+        <span style="font-size:11px;color:var(--tx3)">${escHtml(p.unidade)}</span>
+      </div>
+      <div class="prod-dose">
+        <input class="inp" type="number" inputmode="decimal" step="any" min="0" placeholder="Dose" value="${sel&&form.produtos[p.id]!==''?escHtml(form.produtos[p.id]):''}" oninput="setDose('${escHtml(p.id)}',this.value)" style="flex:1">
+        <span style="font-size:12px;color:var(--tx2);white-space:nowrap">${escHtml(p.unidade)}/ha</span>
+        <span class="prod-total" id="tot-${escHtml(p.id)}"></span>
+      </div>
+    </div>`;
+  }).join('') : '<p class="hint">Nenhum produto encontrado.</p>';
+  atualizarTotaisProduto();
+}
+function toggleProduto(id){
+  if(form.produtos[id]!==undefined) delete form.produtos[id]; else form.produtos[id]='';
+  renderOpcoesProduto();
+  if(form.produtos[id]!==undefined){
+    const inp=document.querySelector(`.prod-row[data-id="${CSS.escape(id)}"] .prod-dose input`);
+    if(inp) setTimeout(()=>inp.focus(),50);
+  }
+}
+function setDose(id,v){ form.produtos[id]=v; atualizarTotaisProduto(); }
+function atualizarTotaisProduto(){
+  const area=num(document.getElementById('area').value);
+  Object.keys(form.produtos).forEach(id=>{
+    const el=document.getElementById('tot-'+id); if(!el) return;
+    const p=PRODUTOS.find(x=>x.id===id); const d=num(form.produtos[id]);
+    el.textContent = (d>0&&area>0) ? '= '+fmtN(d*area)+' '+(p?p.unidade:'') : '';
+  });
+}
+document.getElementById('area').addEventListener('input', atualizarTotaisProduto);
+function renderOpcoesMaquina(){
+  document.getElementById('opts-maquina').innerHTML=getMaquinas().map(m=>
+    `<label class="opt${form.maquina===m?' selected':''}" onclick='selMaquina(this,${JSON.stringify(m)})'><input type="radio" name="maquina"><div class="opt-circle"></div><span class="opt-label" style="font-size:12px">${escHtml(m)}</span></label>`
+  ).join('');
+}
+function selMaquina(el,m){
+  el.closest('.options').querySelectorAll('.opt').forEach(o=>o.classList.remove('selected'));
+  el.classList.add('selected'); form.maquina=m;
+  document.getElementById('maquina-outra').value='';
+}
+document.getElementById('maquina-outra').addEventListener('input', e=>{
+  if(e.target.value.trim()){ form.maquina=''; document.querySelectorAll('#opts-maquina .opt').forEach(o=>o.classList.remove('selected')); }
+});
+
+// ══════════ STEPS ══════════
+const STEP_LABELS=['Fazenda','Talhões','Produtos','Máquina','Confirmar'];
+function renderSteps(){
+  document.getElementById('steps-bar').innerHTML=STEP_LABELS.map((l,i)=>{
+    const n=i+1; const cls=n<paginaAtual?'step done':n===paginaAtual?'step active':'step';
+    const sep=i<STEP_LABELS.length-1?'<div class="step-line"></div>':'';
+    return `<div class="${cls}"><div class="step-num">${n<paginaAtual?'✓':n}</div><span style="display:${window.innerWidth<380?'none':'inline'}">${l}</span></div>${sep}`;
+  }).join('');
+}
+
+// ══════════ NAVEGAÇÃO DO FORMULÁRIO ══════════
+function irPara(pg){
+  const avancando = pg>paginaAtual;
+  if(avancando && paginaAtual<=1 && pg>=2){
+    form.data=document.getElementById('data').value;
+    form.safra=document.getElementById('safra').value;
+    form.operador=document.getElementById('operador').value.trim();
+    if(!form.fazenda){alert('Selecione a fazenda!');return;}
+    if(!form.data){alert('Informe a data!');return;}
+    if(!form.operador){alert('Informe o operador!');return;}
+  }
+  if(avancando && paginaAtual<=2 && pg>=3){
+    const livre=document.getElementById('talhao-livre').value.trim();
+    form.talhoesLivre=livre;
+    form.areaHa=num(document.getElementById('area').value);
+    if(!form.talhoes.length && !livre){alert('Marque pelo menos um talhão (ou descreva a área)!');return;}
+    if(!(form.areaHa>0)){alert('Informe a área aplicada em hectares!');return;}
+  }
+  if(avancando && paginaAtual<=3 && pg>=4){
+    const ids=Object.keys(form.produtos);
+    if(!ids.length){alert('Selecione pelo menos um produto!');return;}
+    const semDose=ids.filter(id=>!(num(form.produtos[id])>0));
+    if(semDose.length){const p=PRODUTOS.find(x=>x.id===semDose[0]);alert('Informe a dose de '+(p?p.nome:'produto')+'!');return;}
+    form.volumeCalda=document.getElementById('calda').value;
+  }
+  if(avancando && paginaAtual<=4 && pg>=5){
+    const outra=document.getElementById('maquina-outra').value.trim();
+    if(outra) form.maquina=outra.toUpperCase();
+    if(!form.maquina){alert('Selecione a máquina!');return;}
+    form.obs=document.getElementById('obs').value.trim();
+    gerarResumo();
+  }
+  if(pg===2) renderOpcoesTalhao();
+  if(pg===3) renderOpcoesProduto();
+  if(pg===4) renderOpcoesMaquina();
+  document.querySelectorAll('#tabcontent-novo .page').forEach(p=>p.classList.remove('active'));
+  document.getElementById('pg'+pg).classList.add('active');
+  paginaAtual=pg; renderSteps(); window.scrollTo(0,0);
+}
+
+function montarProdutos(){
+  return Object.keys(form.produtos).map(id=>{
+    const p=PRODUTOS.find(x=>x.id===id)||{nome:id,unidade:'L'};
+    return {produtoId:id, nome:p.nome, dose:num(form.produtos[id]), unidade:p.unidade};
+  });
+}
+function textoTalhoes(r){
+  const t=(r.talhoes||[]).slice(); if(r.talhoesLivre) t.push(r.talhoesLivre); return t.join(', ')||'—';
+}
+function gerarResumo(){
+  const prods=montarProdutos();
+  const campos=[
+    ['Fazenda',escHtml(form.fazenda)],
+    ['Data',fmtData(form.data)],
+    ['Safra',escHtml(form.safra||'—')],
+    ['Talhões',escHtml(textoTalhoes(form))],
+    ['Área',fmtN(form.areaHa)+' ha'],
+    ['Produtos',prods.map(p=>`${escHtml(p.nome)}: ${fmtN(p.dose)} ${p.unidade}/ha<br><span style="font-weight:400;color:var(--tx2)">total ${fmtN(p.dose*form.areaHa)} ${p.unidade}</span>`).join('<br>')],
+    ['Calda',form.volumeCalda?fmtN(num(form.volumeCalda))+' L/ha':'—'],
+    ['Máquina',escHtml(form.maquina)],
+    ['Operador',escHtml(form.operador)],
+    ['Obs.',escHtml(form.obs||'—')],
+  ];
+  document.getElementById('resumo').innerHTML=campos.map(([l,v])=>`<div class="resumo-item"><span class="resumo-label">${l}</span><span class="resumo-val">${v}</span></div>`).join('');
+}
+
+// ══════════ ENVIO ══════════
+function enviar(){
+  const reg={
+    id:'ap'+Date.now(),
+    data:form.data, dataFormatada:fmtData(form.data), dataHora:new Date().toISOString(),
+    safra:form.safra||'', fazenda:form.fazenda,
+    talhoes:form.talhoes.slice(), talhoesLivre:form.talhoesLivre||'',
+    areaHa:form.areaHa, produtos:montarProdutos(),
+    volumeCalda:form.volumeCalda?num(form.volumeCalda):'',
+    maquina:form.maquina, operador:form.operador, obs:form.obs||''
+  };
+  if(typeof window.verificarEstoqueAplicacao==='function'){
+    const avisos=window.verificarEstoqueAplicacao(reg)||[];
+    if(avisos.length && !confirm('⚠️ Estoque insuficiente:\n\n'+avisos.join('\n')+'\n\nSalvar mesmo assim?')) return;
+  }
+  const hist=getHist(); hist.unshift(reg); setHist(hist);
+  marcarPendente(reg); chamarQuandoPronto('enviarParaFirebase',[reg],5);
+  localStorage.setItem('apl_ultimo_operador', form.operador);
+  renderOperadores();
+  irPara(6);
+}
+function novoRegistro(){
+  const fazenda=form.fazenda, op=form.operador, safra=form.safra;
+  Object.assign(form,{fazenda, data:hojeISO(), safra, operador:op, talhoes:[], talhoesLivre:'', areaHa:0, produtos:{}, volumeCalda:'', maquina:'', obs:''});
+  document.getElementById('data').value=form.data;
+  ['area','talhao-livre','calda','maquina-outra','obs','busca-produto'].forEach(id=>document.getElementById(id).value='');
+  renderOpcoesFazenda();
+  paginaAtual=1; irPara(1);
+}
+
+// ══════════ HISTÓRICO ══════════
+function renderFiltroProdutos(){
+  const el=document.getElementById('hist-fil-produto'); const v=el.value;
+  const nomes=[...new Set(PRODUTOS.map(p=>p.nome).concat(getHist().flatMap(r=>(r.produtos||[]).map(p=>p.nome))))].sort();
+  el.innerHTML='<option value="">Todos os produtos</option>'+nomes.map(n=>`<option>${escHtml(n)}</option>`).join('');
+  el.value=v;
+}
+function filtrarHist(){
+  const busca=(document.getElementById('hist-busca').value||'').toLowerCase().trim();
+  const fF=document.getElementById('hist-fil-fazenda').value;
+  const fP=document.getElementById('hist-fil-produto').value;
+  const ini=document.getElementById('hist-data-ini').value, fim=document.getElementById('hist-data-fim').value;
+  return getHist().filter(r=>{
+    if(fF && r.fazenda!==fF) return false;
+    if(fP && !(r.produtos||[]).some(p=>p.nome===fP)) return false;
+    if(ini && (r.data||'')<ini) return false;
+    if(fim && (r.data||'')>fim) return false;
+    if(busca){
+      const txt=[r.fazenda,textoTalhoes(r),r.operador,r.maquina,r.safra,r.obs,(r.produtos||[]).map(p=>p.nome).join(' ')].join(' ').toLowerCase();
+      if(!txt.includes(busca)) return false;
+    }
+    return true;
+  }).sort((a,b)=>(b.data||'').localeCompare(a.data||'')||(b.dataHora||'').localeCompare(a.dataHora||''));
+}
+function renderHistoricoMain(){
+  renderFiltroProdutos();
+  const dados=filtrarHist();
+  document.getElementById('hist-count-main').textContent = !dados.length?'Nenhum registro encontrado':dados.length===1?'1 aplicação':dados.length+' aplicações';
+  // Resumo: área total e consumo por produto no filtro
+  const tot={}; let areaTot=0;
+  dados.forEach(r=>{ areaTot+=num(r.areaHa); (r.produtos||[]).forEach(p=>{ const k=p.nome+'|'+p.unidade; tot[k]=(tot[k]||0)+num(p.dose)*num(r.areaHa); }); });
+  const res=document.getElementById('hist-resumo');
+  res.innerHTML = dados.length ? `<div class="card" style="padding:12px 14px">
+    <div style="font-size:11px;color:var(--tx3);text-transform:uppercase;letter-spacing:.05em;margin-bottom:6px">Total no filtro · ${fmtN(areaTot)} ha aplicados</div>
+    ${Object.keys(tot).sort().map(k=>{const [n,u]=k.split('|');return `<span class="chip">${escHtml(n)}: ${fmtN(tot[k])} ${escHtml(u)}</span>`;}).join('')}
+  </div>` : '';
+  const el=document.getElementById('hist-lista-main');
+  if(!dados.length){ el.innerHTML='<p style="text-align:center;color:var(--tx3);font-size:13px;padding:30px">Nenhuma aplicação. Toque em + para registrar.</p>'; return; }
+  el.innerHTML=dados.slice(0,300).map(r=>`
+    <div class="hist-item">
+      <div class="hist-top">💧 ${escHtml(r.fazenda)} — ${escHtml(r.dataFormatada||fmtData(r.data))}${r._pend?' <span title="Aguardando envio">🕓</span>':''}</div>
+      <div class="hist-det">
+        📍 ${escHtml(textoTalhoes(r))} · <b>${fmtN(r.areaHa)} ha</b>${r.safra?' · Safra '+escHtml(r.safra):''}<br>
+        ${(r.produtos||[]).map(p=>`🧪 ${escHtml(p.nome)} — ${fmtN(p.dose)} ${escHtml(p.unidade)}/ha <span style="color:var(--tx3)">(${fmtN(num(p.dose)*num(r.areaHa))} ${escHtml(p.unidade)})</span>`).join('<br>')}<br>
+        ${r.volumeCalda?'💦 Calda '+fmtN(r.volumeCalda)+' L/ha<br>':''}
+        🚜 ${escHtml(r.maquina)}<br>
+        👤 ${escHtml(r.operador)}${r.obs?'<br>📝 '+escHtml(r.obs):''}
+      </div>
+      <div class="hist-actions">
+        <button class="btn-edit" onclick="abrirEdicao('${escHtml(r.id)}')">✏ Editar</button>
+        <button class="btn-del" onclick="excluirRegistro('${escHtml(r.id)}')">🗑 Excluir</button>
+      </div>
+    </div>`).join('');
+}
+
+// ══════════ EDIÇÃO / EXCLUSÃO ══════════
+function abrirEdicao(id){
+  const r=getHist().find(x=>x.id===id); if(!r) return;
+  document.getElementById('edit-id').value=id;
+  document.getElementById('edit-data').value=r.data||'';
+  document.getElementById('edit-area').value=r.areaHa||'';
+  document.getElementById('edit-calda').value=r.volumeCalda||'';
+  document.getElementById('edit-maquina').value=r.maquina||'';
+  document.getElementById('edit-operador').value=r.operador||'';
+  document.getElementById('edit-obs').value=r.obs||'';
+  document.getElementById('edit-produtos').innerHTML=(r.produtos||[]).map((p,i)=>
+    `<div style="display:flex;align-items:center;gap:8px;margin-bottom:6px"><span style="flex:1;font-size:13px">${escHtml(p.nome)}</span><input class="inp" type="number" step="any" min="0" id="edit-dose-${i}" value="${escHtml(p.dose)}" style="width:110px"><span style="font-size:12px;color:var(--tx3)">${escHtml(p.unidade)}/ha</span></div>`
+  ).join('');
+  document.getElementById('modal-edit').classList.add('open');
+}
+function fecharEdicao(){ document.getElementById('modal-edit').classList.remove('open'); }
+function salvarEdicao(){
+  const id=document.getElementById('edit-id').value;
+  const hist=getHist(); const r=hist.find(x=>x.id===id); if(!r) return;
+  const area=num(document.getElementById('edit-area').value);
+  if(!(area>0)){ alert('Área inválida!'); return; }
+  const prods=(r.produtos||[]).map((p,i)=>({...p, dose:num(document.getElementById('edit-dose-'+i).value)}));
+  if(prods.some(p=>!(p.dose>0))){ alert('Todas as doses precisam ser maiores que zero!'); return; }
+  r.data=document.getElementById('edit-data').value||r.data; r.dataFormatada=fmtData(r.data);
+  r.areaHa=area; r.produtos=prods;
+  const c=document.getElementById('edit-calda').value; r.volumeCalda=c?num(c):'';
+  r.maquina=document.getElementById('edit-maquina').value.trim();
+  r.operador=document.getElementById('edit-operador').value.trim();
+  r.obs=document.getElementById('edit-obs').value.trim();
+  r.editadoEm=new Date().toISOString();
+  setHist(hist);
+  marcarPendente(r); chamarQuandoPronto('enviarParaFirebase',[r],5);
+  fecharEdicao(); renderHistoricoMain();
+}
+function excluirRegistro(id){
+  if(!confirm('Excluir esta aplicação?')) return;
+  setHist(getHist().filter(x=>x.id!==id));
+  gravarLS('apl_pendentes', lerLS('apl_pendentes',[]).filter(x=>x.id!==id));
+  const exc=lerLS('apl_excluidos',[]); if(!exc.includes(id)){ exc.push(id); gravarLS('apl_excluidos',exc); }
+  chamarQuandoPronto('excluirDoFirebase',[id],5);
+  renderHistoricoMain();
+}
+
+// ══════════ EXPORTAR EXCEL ══════════
+function exportarExcel(){
+  const dados=filtrarHist();
+  if(!dados.length){ alert('Nenhuma aplicação no filtro.'); return; }
+  const cab=['Data','Safra','Fazenda','Talhões','Área (ha)','Produto','Dose/ha','Unidade','Total produto','Calda (L/ha)','Máquina','Operador','Obs'];
+  const linhas=[];
+  dados.forEach(r=>(r.produtos||[]).forEach(p=>linhas.push([
+    r.dataFormatada||fmtData(r.data), r.safra||'', r.fazenda, textoTalhoes(r), fmtN(r.areaHa),
+    p.nome, fmtN(p.dose,4), p.unidade, fmtN(num(p.dose)*num(r.areaHa)), r.volumeCalda?fmtN(r.volumeCalda):'', r.maquina, r.operador, r.obs||''
+  ])));
+  const html='<html><head><meta charset="utf-8"></head><body><table border="1"><tr>'+cab.map(c=>`<th style="background:#2D6A4F;color:#fff">${escHtml(c)}</th>`).join('')+'</tr>'+
+    linhas.map(l=>'<tr>'+l.map(c=>`<td>${escHtml(c)}</td>`).join('')+'</tr>').join('')+'</table></body></html>';
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([html],{type:'application/vnd.ms-excel;charset=utf-8'}));
+  a.download='aplicacoes_'+hojeISO()+'.xls'; a.click();
+}
+
+// ══════════ CONFIG: PRODUTOS E SAFRAS ══════════
+function renderConfig(){
+  document.getElementById('cfg-produtos').innerHTML=[...PRODUTOS].sort((a,b)=>a.nome.localeCompare(b.nome)).map(p=>
+    `<div class="cfg-item"><b>${escHtml(p.nome)}</b><small>${escHtml(p.unidade)}${p.minimo?' · mín. '+fmtN(p.minimo):''}</small><button onclick="removerProduto('${escHtml(p.id)}')" title="Remover">✕</button></div>`
+  ).join('') || '<p class="hint">Nenhum produto cadastrado.</p>';
+  document.getElementById('cfg-safras').innerHTML=getSafras().map(s=>
+    `<div class="cfg-item"><b>Safra ${escHtml(s)}</b><button onclick='removerSafra(${JSON.stringify(s)})' title="Remover">✕</button></div>`
+  ).join('');
+  renderCfgTalhoes();
+  const nT=Object.values(BASE.talhoes||{}).reduce((a,l)=>a+(l||[]).length,0);
+  document.getElementById('cfg-origem').textContent=`Hoje: ${(BASE.fazendas||[]).length} fazenda(s), ${nT} talhão(ões), ${getMaquinas().length} máquina(s).`;
+}
+function renderCfgTalhoes(){
+  const sel=document.getElementById('cfg-tal-fazenda'); const v=sel.value;
+  sel.innerHTML=(BASE.fazendas||[]).map(f=>`<option>${escHtml(f)}</option>`).join(''); if(v) sel.value=v;
+  const faz=sel.value;
+  const lista=getTalhoes(faz);
+  document.getElementById('cfg-talhoes').innerHTML = lista.length ? lista.map(t=>
+    `<div class="cfg-item"><b>${escHtml(t.nome)}</b><small>${t.area?fmtN(num(t.area))+' ha':'sem área'}</small>${t.proprio?`<button onclick='removerTalhao(${JSON.stringify(faz)},${JSON.stringify(t.nome)})' title="Remover">✕</button>`:'<small title="Vem do Abastecimento">🔗</small>'}</div>`
+  ).join('') : '<p class="hint">Nenhum talhão nesta fazenda ainda.</p>';
+}
+function adicionarTalhao(){
+  const faz=document.getElementById('cfg-tal-fazenda').value;
+  const nome=document.getElementById('cfg-tal-nome').value.trim();
+  const area=document.getElementById('cfg-tal-area').value.trim();
+  if(!faz||!nome){ alert('Escolha a fazenda e digite o nome do talhão.'); return; }
+  if(getTalhoes(faz).some(t=>t.nome.toLowerCase()===nome.toLowerCase())){ alert('Esse talhão já existe nesta fazenda.'); return; }
+  (TALHOES_APL[faz]=TALHOES_APL[faz]||[]).push({nome, area});
+  salvarTalhoesApl();
+  document.getElementById('cfg-tal-nome').value=''; document.getElementById('cfg-tal-area').value='';
+  renderConfig();
+}
+function removerTalhao(faz,nome){
+  if(!confirm('Remover '+nome+' de '+faz+'?')) return;
+  TALHOES_APL[faz]=(TALHOES_APL[faz]||[]).filter(t=>t.nome!==nome);
+  salvarTalhoesApl(); renderConfig();
+}
+function adicionarProduto(){
+  const nome=document.getElementById('cfg-prod-nome').value.trim().toUpperCase();
+  const unidade=document.getElementById('cfg-prod-un').value;
+  const minimo=num(document.getElementById('cfg-prod-min').value);
+  if(!nome){ alert('Digite o nome do produto.'); return; }
+  if(PRODUTOS.some(p=>p.nome===nome)){ alert('Produto já cadastrado.'); return; }
+  PRODUTOS.push({id:'p'+Date.now(), nome, unidade, minimo});
+  salvarProdutos();
+  document.getElementById('cfg-prod-nome').value=''; document.getElementById('cfg-prod-min').value='';
+  renderConfig();
+}
+function removerProduto(id){
+  const p=PRODUTOS.find(x=>x.id===id); if(!p) return;
+  if(!confirm('Remover '+p.nome+' da lista? (As aplicações já registradas continuam no histórico.)')) return;
+  PRODUTOS.splice(PRODUTOS.indexOf(p),1); salvarProdutos(); renderConfig();
+}
+function adicionarSafra(){
+  const s=document.getElementById('cfg-safra-nova').value.trim(); if(!s) return;
+  SAFRAS=getSafras().slice(); if(!SAFRAS.includes(s)) SAFRAS.push(s);
+  salvarSafras(); document.getElementById('cfg-safra-nova').value=''; renderConfig(); renderOpcoesSafra();
+}
+function removerSafra(s){
+  SAFRAS=getSafras().filter(x=>x!==s); salvarSafras(); renderConfig(); renderOpcoesSafra();
+}
+
+// ══════════ SENHA (mesmo padrão do Abastecimento) ══════════
+const ABAS_PROTEGIDAS=['historico','estoque','config'];
+const SENHA_PADRAO='lazarini2024';
+let abaAlvo=null;
+function autorizado(){ return sessionStorage.getItem('apl_autorizado')==='1'; }
+function getSenha(){ return localStorage.getItem('apl_senha')||SENHA_PADRAO; }
+function abrirSenha(aba){ abaAlvo=aba; document.getElementById('senha-input').value=''; document.getElementById('senha-erro').style.display='none'; document.getElementById('modal-senha').classList.add('open'); setTimeout(()=>document.getElementById('senha-input').focus(),100); }
+function fecharSenha(){ document.getElementById('modal-senha').classList.remove('open'); abaAlvo=null; }
+function validarSenha(){
+  if(document.getElementById('senha-input').value===getSenha()){
+    sessionStorage.setItem('apl_autorizado','1'); const a=abaAlvo; fecharSenha(); if(a) irParaAbaInterno(a);
+  } else document.getElementById('senha-erro').style.display='block';
+}
+function alterarSenha(){
+  const nova=prompt('Nova senha de acesso (Histórico, Estoque e Config):', getSenha());
+  if(nova && nova.trim()){ localStorage.setItem('apl_senha', nova.trim()); alert('Senha alterada neste aparelho.'); }
+}
+
+// ══════════ ABAS ══════════
+function trocarMainTab(aba){
+  if(ABAS_PROTEGIDAS.includes(aba) && !autorizado()){ abrirSenha(aba); return; }
+  irParaAbaInterno(aba);
+}
+function irParaAbaInterno(aba){
+  document.querySelectorAll('.main-tab').forEach(b=>b.classList.remove('active'));
+  document.querySelectorAll('.tab-content').forEach(c=>c.classList.remove('active'));
+  document.getElementById('maintab-'+aba).classList.add('active');
+  document.getElementById('tabcontent-'+aba).classList.add('active');
+  if(aba==='historico') renderHistoricoMain();
+  if(aba==='config') renderConfig();
+  if(aba==='estoque' && typeof window.renderEstoque==='function') window.renderEstoque();
+  window.scrollTo(0,0);
+}
+
+// ══════════ ATUALIZAÇÃO VINDA DA NUVEM ══════════
+window.onSyncUpdate=function(){
+  BASE=lerLS('apl_base',BASE); window.BASE=BASE; window.FAZENDAS=BASE.fazendas;
+  const pr=lerLS('apl_produtos',null); if(pr){ PRODUTOS.length=0; pr.forEach(p=>PRODUTOS.push(p)); }
+  SAFRAS=lerLS('apl_safras',SAFRAS);
+  TALHOES_APL=lerLS('apl_talhoes',TALHOES_APL);
+  renderOpcoesFazenda(); renderOpcoesSafra(); renderOperadores();
+  if(paginaAtual===2) renderOpcoesTalhao();
+  if(paginaAtual===3) renderOpcoesProduto();
+  if(paginaAtual===4) renderOpcoesMaquina();
+  const ativa=['historico','novo','estoque','config'].find(a=>document.getElementById('tabcontent-'+a).classList.contains('active'));
+  if(ativa==='historico') renderHistoricoMain();
+  if(ativa==='config') renderConfig();
+  if(ativa==='estoque' && typeof window.renderEstoque==='function') window.renderEstoque();
+};
+
+// ══════════ INIT ══════════
+document.getElementById('operador').value=localStorage.getItem('apl_ultimo_operador')||'';
+renderOpcoesFazenda(); renderOpcoesSafra(); renderOperadores(); renderSteps();
+</script>
+
+<!-- ═══════ MÓDULO DE ESTOQUE DE DEFENSIVOS ═══════ -->
+<script>
+(function(){
+// ══════════ ESTOQUE DE DEFENSIVOS / INSUMOS ══════════
+// Módulo para o app de Aplicações (mesmo padrão do estoque de diesel do Abastecimento).
+// Dados usados:
+//   PRODUTOS (config): [{id, nome, unidade:'L'|'kg', minimo:number}]
+//   apl_estoque (movimentos): [{id, produtoId, fazenda, tipo:'entrada'|'inicial'|'ajuste', data:'AAAA-MM-DD', quantidade, nf, responsavel, obs}]
+//   apl_hist (aplicações):    [{id, data, fazenda, talhoes:[...], areaHa, produtos:[{produtoId, nome, dose (por ha, na unidade do produto), unidade:'L'|'kg'}]}]
+//   (opcional por item: unidadeDose 'mL/ha'|'g/ha' para doses pequenas, ou total já calculado)
+// Saldo = soma dos movimentos − soma(dose × área) das aplicações a partir do primeiro movimento.
+
+const ESTOQUE_POR_FAZENDA = true;   // false = depósito central único
+const UNID_DOSE = { 'L/ha':['L',1], 'mL/ha':['L',0.001], 'kg/ha':['kg',1], 'g/ha':['kg',0.001] };
+
+function lerJSON(chave, padrao){ try{ return JSON.parse(localStorage.getItem(chave)||'null') ?? padrao; }catch(e){ return padrao; } }
+let PRODUTOS   = lerJSON('apl_produtos', []);
+let ESTOQUE_DEF = lerJSON('apl_estoque', []);
+function salvarProdutosLocal(){ localStorage.setItem('apl_produtos', JSON.stringify(PRODUTOS)); }
+function salvarEstoqueDefLocal(){ localStorage.setItem('apl_estoque', JSON.stringify(ESTOQUE_DEF)); }
+function num(v){ const n=parseFloat(String(v??'').replace(',','.')); return isNaN(n)?0:n; }
+function fmtQ(n){ return (Math.round(n*100)/100).toLocaleString('pt-BR',{maximumFractionDigits:2}); }
+function escH(t){ return String(t==null?'':t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function listaFazendas(){
+  if(Array.isArray(window.FAZENDAS)) return window.FAZENDAS;
+  if(typeof LISTAS!=='undefined' && LISTAS.fazendas) return LISTAS.fazendas;
+  // fallback: fazendas que aparecem nos movimentos e aplicações
+  return [...new Set([...ESTOQUE_DEF.map(m=>m.fazenda), ...lerJSON('apl_hist',[]).map(r=>r.fazenda)].filter(Boolean))].sort();
+}
+function chaveFaz(f){ return ESTOQUE_POR_FAZENDA ? (f||'') : ''; }
+
+// Quantidade consumida de um produto numa aplicação, na unidade do produto (L ou kg).
+function consumoItem(item, areaHa){
+  if(item.total!=null && item.total!=='') return num(item.total);
+  const [, fator] = UNID_DOSE[item.unidadeDose||'L/ha'] || ['L',1];
+  return num(item.dose) * fator * num(areaHa);
+}
+
+// Saldo de um produto (numa fazenda, se ESTOQUE_POR_FAZENDA).
+function saldoProduto(produtoId, fazenda, movs=ESTOQUE_DEF, hist=lerJSON('apl_hist', [])){
+  const f = chaveFaz(fazenda);
+  const meus = movs.filter(m=>m.produtoId===produtoId && chaveFaz(m.fazenda)===f);
+  if(!meus.length) return null;
+  const desde = meus.map(m=>m.data).sort()[0];
+  const entradas = meus.reduce((a,m)=>a+num(m.quantidade),0);
+  let saidas = 0;
+  hist.forEach(r=>{
+    if(chaveFaz(r.fazenda)!==f || (r.data||'')<desde) return;
+    (r.produtos||[]).forEach(it=>{ if(it.produtoId===produtoId) saidas += consumoItem(it, r.areaHa); });
+  });
+  return { saldo: entradas-saidas, entradas, saidas, desde };
+}
+
+// Lista de saldos com status (ok / baixo / zerado).
+function saldosEstoque(fazendas){
+  const locais = ESTOQUE_POR_FAZENDA ? (fazendas||[]) : [''];
+  const out=[];
+  locais.forEach(f=>PRODUTOS.forEach(p=>{
+    const s = saldoProduto(p.id, f); if(!s) return;
+    const status = s.saldo<=0 ? 'zerado' : (s.saldo < num(p.minimo) ? 'baixo' : 'ok');
+    out.push({ fazenda:f, produto:p, ...s, status });
+  }));
+  return out;
+}
+
+// Aviso antes de salvar uma aplicação: produtos que ficariam negativos.
+function verificarAplicacao(reg){
+  const avisos=[];
+  (reg.produtos||[]).forEach(it=>{
+    const s = saldoProduto(it.produtoId, reg.fazenda); if(!s) return;
+    const usa = consumoItem(it, reg.areaHa);
+    if(s.saldo - usa < 0) avisos.push(`${it.nome||it.produtoId}: saldo ${fmtQ(s.saldo)}, aplicação usa ${fmtQ(usa)}`);
+  });
+  return avisos;
+}
+
+function renderAlertaEstoqueDef(){
+  const el=document.getElementById('alerta-estoque'); if(!el) return;
+  PRODUTOS = lerJSON('apl_produtos', PRODUTOS);
+  const ruins = saldosEstoque(listaFazendas()).filter(s=>s.status!=='ok');
+  if(!ruins.length){ el.style.display='none'; el.innerHTML=''; return; }
+  el.style.display='block';
+  el.innerHTML = ruins.map(b=>`<div style="background:${b.status==='zerado'?'#C62828':'#E65100'};color:#fff;padding:9px 14px;font-size:13px;font-weight:600;text-align:center">⚠️ ${b.status==='zerado'?'Estoque ZERADO':'Estoque baixo'} — ${escH(b.produto.nome)}${b.fazenda?' ('+escH(b.fazenda)+')':''}: ${fmtQ(b.saldo)} ${b.produto.unidade}</div>`).join('');
+}
+
+const ESTOQUE_HTML = `
+<div class="card" style="background:#F1F8E9;border-color:#AED581">
+  <span class="field-label">🧪 Saldo de defensivos e insumos</span>
+  <div id="estd-saldos" style="margin:8px 0 12px"></div>
+  <div style="font-size:12px;font-weight:600;margin-bottom:6px">Registrar movimento</div>
+  <select class="filter-select" id="estd-produto" style="width:100%;margin-bottom:6px"></select>
+  <select class="filter-select" id="estd-fazenda" style="width:100%;margin-bottom:6px"></select>
+  <select class="filter-select" id="estd-tipo" style="width:100%;margin-bottom:6px">
+    <option value="entrada">Entrada (compra / nota fiscal)</option>
+    <option value="inicial">Saldo inicial (contagem do depósito)</option>
+    <option value="ajuste">Ajuste (+ ou −)</option>
+  </select>
+  <div style="display:flex;gap:6px;margin-bottom:6px">
+    <input class="inp" type="date" id="estd-data" style="flex:1">
+    <input class="inp" type="number" inputmode="decimal" step="any" id="estd-qtd" placeholder="Quantidade (L ou kg)" style="flex:1">
+  </div>
+  <input class="inp" type="text" id="estd-nf" placeholder="Nº da nota fiscal (opcional)" style="width:100%;margin-bottom:6px">
+  <input class="inp" type="text" id="estd-resp" placeholder="Quem registrou" style="width:100%;margin-bottom:6px">
+  <input class="inp" type="text" id="estd-obs" placeholder="Observação (opcional)" style="width:100%;margin-bottom:8px">
+  <button class="btn-novo" style="font-size:13px;padding:9px 16px" onclick="adicionarEstoqueDef()">+ Registrar</button>
+  <div style="font-size:12px;font-weight:600;margin:14px 0 6px">Últimos movimentos</div>
+  <div id="estd-lista"></div>
+  <p style="font-size:11px;color:var(--tx3);margin-top:8px">Saldo = entradas − (dose × área) das aplicações, a partir do primeiro lançamento do produto. Alerta quando fica abaixo do mínimo cadastrado no produto.</p>
+</div>`;
+
+function renderEstoqueDef(){
+  renderAlertaEstoqueDef();
+  const root=document.getElementById('estoque-root');
+  if(root && !document.getElementById('estd-saldos')) root.innerHTML=ESTOQUE_HTML;
+  PRODUTOS = lerJSON('apl_produtos', PRODUTOS);
+  const fazendas=listaFazendas();
+  const selP=document.getElementById('estd-produto'), selF=document.getElementById('estd-fazenda');
+  if(!selP) return;
+  const vp=selP.value, vf=selF?selF.value:'';
+  selP.innerHTML=PRODUTOS.map(p=>`<option value="${escH(p.id)}">${escH(p.nome)} (${p.unidade})</option>`).join('');
+  if(vp) selP.value=vp;
+  if(selF){ selF.style.display=ESTOQUE_POR_FAZENDA?'':'none'; selF.innerHTML=fazendas.map(f=>`<option>${escH(f)}</option>`).join(''); if(vf) selF.value=vf; }
+  const d=document.getElementById('estd-data'); if(d && !d.value) d.value=new Date().toISOString().split('T')[0];
+  const saldos=saldosEstoque(fazendas);
+  document.getElementById('estd-saldos').innerHTML = saldos.length ? saldos.map(s=>{
+    const ruim=s.status!=='ok';
+    return `<div style="display:flex;justify-content:space-between;align-items:center;padding:7px 10px;border:1px solid ${ruim?'#E53935':'var(--bd)'};border-radius:7px;margin-bottom:5px;font-size:13px;background:${ruim?'#FDECEA':'#fff'}"><span><b>${escH(s.produto.nome)}</b>${s.fazenda?' · '+escH(s.fazenda):''}<br><span style="font-size:10px;color:var(--tx3)">desde ${s.desde.split('-').reverse().join('/')}: +${fmtQ(s.entradas)} / −${fmtQ(s.saidas)} · mín. ${fmtQ(num(s.produto.minimo))}</span></span><b style="font-size:16px;color:${ruim?'#C62828':'var(--verde)'}">${fmtQ(s.saldo)} ${s.produto.unidade}${ruim?' ⚠️':''}</b></div>`;
+  }).join('') : '<p style="font-size:12px;color:var(--tx3)">Nenhum saldo ainda. Comece lançando o “Saldo inicial” de cada produto.</p>';
+  const nomeP=id=>(PRODUTOS.find(p=>p.id===id)||{}).nome||id;
+  const rot={entrada:'Entrada (compra)',inicial:'Saldo inicial',ajuste:'Ajuste'};
+  const lista=[...ESTOQUE_DEF].sort((a,b)=>(b.data||'').localeCompare(a.data||'')||String(b.id).localeCompare(String(a.id))).slice(0,20);
+  document.getElementById('estd-lista').innerHTML = lista.map(e=>`<div style="display:flex;align-items:center;gap:8px;padding:6px 10px;border:1px solid var(--bd);border-radius:7px;margin-bottom:5px;font-size:12px;background:#fff"><span style="flex:1">${(e.data||'').split('-').reverse().join('/')} · ${escH(nomeP(e.produtoId))}${e.fazenda&&ESTOQUE_POR_FAZENDA?' · '+escH(e.fazenda):''}<br><span style="color:var(--tx3)">${rot[e.tipo]||'Entrada'}${e.nf?' · NF '+escH(e.nf):''}${e.responsavel?' · '+escH(e.responsavel):''}${e.obs?' · '+escH(e.obs):''}</span></span><b>${num(e.quantidade)>0?'+':''}${fmtQ(num(e.quantidade))}</b><button onclick="removerEstoqueDef('${escH(e.id)}')" style="background:none;border:none;color:#e74c3c;font-size:16px;cursor:pointer">✕</button></div>`).join('');
+}
+
+function adicionarEstoqueDef(){
+  const produtoId=document.getElementById('estd-produto').value;
+  const fazenda=ESTOQUE_POR_FAZENDA ? document.getElementById('estd-fazenda').value : '';
+  const tipo=document.getElementById('estd-tipo').value;
+  const data=document.getElementById('estd-data').value;
+  const quantidade=num(document.getElementById('estd-qtd').value);
+  if(!produtoId||!data||!quantidade||(ESTOQUE_POR_FAZENDA&&!fazenda)){ alert('Preencha produto, fazenda, data e quantidade.'); return; }
+  if(tipo!=='ajuste' && quantidade<0){ alert('Para tirar quantidade use “Ajuste (+ ou −)”.'); return; }
+  const e={id:'d'+Date.now(), produtoId, fazenda, tipo, data, quantidade,
+    nf:document.getElementById('estd-nf').value.trim(),
+    responsavel:document.getElementById('estd-resp').value.trim(),
+    obs:document.getElementById('estd-obs').value.trim(), pend:true};
+  ESTOQUE_DEF.push(e); salvarEstoqueDefLocal();
+  if(typeof window.salvarEstoqueDefRemoto==='function') window.salvarEstoqueDefRemoto(e);
+  ['estd-qtd','estd-nf','estd-obs'].forEach(id=>document.getElementById(id).value='');
+  renderEstoqueDef();
+}
+function removerEstoqueDef(id){
+  if(!confirm('Excluir este lançamento de estoque?')) return;
+  const i=ESTOQUE_DEF.findIndex(e=>e.id===id); if(i>=0) ESTOQUE_DEF.splice(i,1);
+  salvarEstoqueDefLocal();
+  if(typeof window.excluirEstoqueDefRemoto==='function') window.excluirEstoqueDefRemoto(id);
+  renderEstoqueDef();
+}
+
+// Recebe a lista vinda do Firebase (apl_config/estoque) e reenvia o que ainda está pendente.
+function aplicarEstoqueRemoto(remotos){
+  const ids=new Set(remotos.map(x=>x.id));
+  const pend=ESTOQUE_DEF.filter(x=>x.pend && !ids.has(x.id));
+  ESTOQUE_DEF.length=0; remotos.concat(pend).forEach(x=>ESTOQUE_DEF.push(x));
+  salvarEstoqueDefLocal(); renderEstoqueDef();
+  return pend;
+}
+function marcarEstoqueSincronizado(id){
+  const e=ESTOQUE_DEF.find(x=>x.id===id); if(e){ delete e.pend; salvarEstoqueDefLocal(); }
+}
+
+// Atualiza quando o histórico de aplicações muda (hook do app base)
+if(typeof window!=='undefined'){
+  const anterior = window.onAplicacoesMudou;
+  window.onAplicacoesMudou = function(){ try{ anterior && anterior.apply(this, arguments); }catch(e){} renderEstoqueDef(); };
+  window.verificarEstoqueAplicacao = verificarAplicacao;
+  window.aplicarEstoqueRemoto = aplicarEstoqueRemoto;
+  window.marcarEstoqueSincronizado = marcarEstoqueSincronizado;
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', renderEstoqueDef); else renderEstoqueDef();
+}
+
+// (export p/ testes removido)
+if(false) module.exports={saldoProduto,consumoItem,verificarAplicacao,saldosEstoque,_set:(p,m)=>{PRODUTOS=p;ESTOQUE_DEF=m;}};
+
+window.adicionarEstoqueDef=adicionarEstoqueDef; window.removerEstoqueDef=removerEstoqueDef; window.renderEstoque=renderEstoqueDef;
+})();
+</script>
+
+<!-- ═══════ SINCRONIZAÇÃO ONLINE (Firebase — mesmo projeto do Abastecimento, nós próprios) ═══════ -->
+<script type="module">
+import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
+import { getDatabase, ref, set, onValue, remove } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js';
+import { getAuth, signInAnonymously } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
+
+const FIREBASE_CONFIG = {
+  apiKey: "AIzaSyBibuKa7STpnpgCEH9YaeJ2Fnw4-9HHyFs",
+  authDomain: "abastecimento---agro-lazarini.firebaseapp.com",
+  databaseURL: "https://abastecimento---agro-lazarini-default-rtdb.firebaseio.com",
+  projectId: "abastecimento---agro-lazarini",
+  storageBucket: "abastecimento---agro-lazarini.firebasestorage.app",
+  messagingSenderId: "834315143286",
+  appId: "1:834315143286:web:cd0701532a3207a55f7757"
+};
+// Nós usados:  aplicacoes/<id>  (registros)   apl_config/<chave>  (produtos, safras, estoque)
+// Lido só para consulta: config/ do Abastecimento (listas, talhoes, bens)
+const NO_REG='aplicacoes', NO_CFG='apl_config';
+
+window.SYNC={ativo:false};
+const lerLS=(k,p)=>{ try{ const v=JSON.parse(localStorage.getItem(k)||'null'); return v==null?p:v; }catch(e){ return p; } };
+
+function atualizarStatusSync(){
+  const el=document.getElementById('sync-status'); if(!el) return;
+  const pend=lerLS('apl_pendentes',[]).length;
+  if(!window.SYNC.ativo) el.innerHTML='⚪ Conectando...';
+  else if(!navigator.onLine) el.innerHTML=`🟡 Offline${pend?` — ${pend} aplicação(ões) aguardando envio`:''}`;
+  else el.innerHTML=`🟢 Online e sincronizado${pend?` (enviando ${pend}...)`:''}`;
+}
+window.atualizarStatusSync=atualizarStatusSync;
+
+function adicionarPendente(reg){
+  const p=lerLS('apl_pendentes',[]).filter(x=>x.id!==reg.id); p.push(reg);
+  localStorage.setItem('apl_pendentes', JSON.stringify(p));
+}
+window.enviarParaFirebase=async function(reg){
+  if(!window.SYNC.ativo){ adicionarPendente(reg); atualizarStatusSync(); return; }
+  try{
+    const limpo=Object.assign({},reg); delete limpo._pend;
+    await set(ref(window.SYNC.db,NO_REG+'/'+reg.id), limpo);
+    localStorage.setItem('apl_pendentes', JSON.stringify(lerLS('apl_pendentes',[]).filter(x=>x.id!==reg.id)));
+  }catch(e){ adicionarPendente(reg); }
+  atualizarStatusSync();
+};
+window.sincronizarPendentes=async function(){
+  if(!window.SYNC.ativo) return;
+  const restantes=[];
+  for(const reg of lerLS('apl_pendentes',[])){
+    try{ const limpo=Object.assign({},reg); delete limpo._pend; await set(ref(window.SYNC.db,NO_REG+'/'+reg.id), limpo); }catch(e){ restantes.push(reg); }
+  }
+  localStorage.setItem('apl_pendentes', JSON.stringify(restantes));
+  const exc=lerLS('apl_excluidos',[]), excRest=[];
+  for(const id of exc){ try{ await remove(ref(window.SYNC.db,NO_REG+'/'+id)); }catch(e){ excRest.push(id); } }
+  localStorage.setItem('apl_excluidos', JSON.stringify(excRest));
+  atualizarStatusSync();
+};
+window.excluirDoFirebase=async function(id){
+  if(!window.SYNC.ativo) return;
+  try{
+    await remove(ref(window.SYNC.db,NO_REG+'/'+id));
+    localStorage.setItem('apl_excluidos', JSON.stringify(lerLS('apl_excluidos',[]).filter(x=>x!==id)));
+  }catch(e){ console.warn('Erro ao excluir:',e); }
+};
+window.salvarConfigRemoto=async function(chave, valor){
+  if(!window.SYNC.ativo) return;
+  try{ await set(ref(window.SYNC.db,NO_CFG+'/'+chave), JSON.stringify(valor)); }
+  catch(e){ console.warn('Erro ao salvar config remoto:',e); }
+};
+
+function escutarRegistros(){
+  onValue(ref(window.SYNC.db,NO_REG), snap=>{
+    const remotos=Object.values(snap.val()||{}).filter(r=>r&&r.id);
+    const pend=lerLS('apl_pendentes',[]);
+    const exc=new Set(lerLS('apl_excluidos',[]));
+    const ids=new Set(remotos.map(r=>r.id));
+    // Nuvem é a fonte; mantém o que ainda não subiu
+    const hist=remotos.filter(r=>!exc.has(r.id)).concat(pend.filter(r=>!ids.has(r.id)).map(r=>({...r,_pend:true})));
+    hist.sort((a,b)=>(b.dataHora||'').localeCompare(a.dataHora||''));
+    localStorage.setItem('apl_hist', JSON.stringify(hist));
+    if(typeof window.onAplicacoesMudou==='function'){ try{ window.onAplicacoesMudou(); }catch(e){} }
+    if(typeof window.onSyncUpdate==='function') window.onSyncUpdate();
+    atualizarStatusSync();
+  }, err=>console.warn('Erro ao ouvir aplicações:',err));
+}
+function escutarConfigProprio(){
+  onValue(ref(window.SYNC.db,NO_CFG), snap=>{
+    const c=snap.val()||{};
+    try{
+      if(c.produtos) localStorage.setItem('apl_produtos', c.produtos);
+      else window.salvarConfigRemoto('produtos', lerLS('apl_produtos', window.PRODUTOS));
+      if(c.safras) localStorage.setItem('apl_safras', c.safras);
+      if(c.talhoes) localStorage.setItem('apl_talhoes', c.talhoes);
+    }catch(e){ console.warn(e); }
+    window.APL_CONFIG_REMOTO=c; // estoque (apl_config/estoque) fica disponível aqui para o módulo de estoque
+    if(typeof window.onConfigRemoto==='function'){ try{ window.onConfigRemoto(c); }catch(e){} }
+    if(typeof window.onSyncUpdate==='function') window.onSyncUpdate();
+  }, err=>console.warn('Erro ao ouvir apl_config:',err));
+}
+function escutarCadastroAbastecimento(){
+  onValue(ref(window.SYNC.db,'config'), snap=>{
+    const c=snap.val()||{};
+    const base=lerLS('apl_base', window.BASE);
+    try{
+      if(c.listas){ const l=JSON.parse(c.listas); if(l.fazendas) base.fazendas=l.fazendas; if(l.safras) base.safras=l.safras; }
+      if(c.talhoes) base.talhoes=JSON.parse(c.talhoes);
+      if(c.bens) base.bens=JSON.parse(c.bens);
+    }catch(e){ console.warn('Cadastro do Abastecimento ilegível:',e); }
+    localStorage.setItem('apl_base', JSON.stringify(base));
+    if(typeof window.onSyncUpdate==='function') window.onSyncUpdate();
+  }, err=>console.warn('Erro ao ler cadastro do Abastecimento:',err));
+}
+
+// ── Colar dentro do <script type="module"> do Firebase do app de Aplicações ──
+// (usa ref, set, remove, onValue já importados e window.SYNC.db / window.SYNC.ativo)
+
+// Um nó por lançamento, para não sobrescrever entre celulares
+window.salvarEstoqueDefRemoto = async function(e){
+  if(!window.SYNC || !window.SYNC.ativo) return;
+  try{
+    const c = Object.assign({}, e); delete c.pend;
+    await set(ref(window.SYNC.db,'apl_config/estoque/'+e.id), JSON.stringify(c));
+    window.marcarEstoqueSincronizado(e.id);
+  }catch(err){ console.warn('Erro ao salvar estoque remoto:', err); }
+};
+window.excluirEstoqueDefRemoto = async function(id){
+  if(!window.SYNC || !window.SYNC.ativo) return;
+  try{ await remove(ref(window.SYNC.db,'apl_config/estoque/'+id)); }
+  catch(err){ console.warn('Erro ao excluir estoque remoto:', err); }
+};
+// Chamar uma vez depois que o login anônimo der certo
+function escutarEstoqueRemoto(){
+  onValue(ref(window.SYNC.db,'apl_config/estoque'), snap=>{
+    const remotos=[];
+    Object.values(snap.val()||{}).forEach(v=>{ try{ remotos.push(JSON.parse(v)); }catch(_){} });
+    const pend = window.aplicarEstoqueRemoto(remotos);
+    pend.forEach(x=>window.salvarEstoqueDefRemoto(x));
+  }, err=>console.warn('Erro ao ouvir estoque remoto:', err));
+}
+
+async function initSync(){
+  try{
+    const app=initializeApp(FIREBASE_CONFIG);
+    try{ await signInAnonymously(getAuth(app)); }catch(e){ console.warn('Login anônimo indisponível:', e&&e.code); }
+    window.SYNC={ativo:true, db:getDatabase(app)};
+    await window.sincronizarPendentes();
+    escutarRegistros(); escutarConfigProprio(); escutarCadastroAbastecimento(); escutarEstoqueRemoto();
+  }catch(e){ console.warn('Firebase indisponível:',e); window.SYNC={ativo:false}; }
+  atualizarStatusSync();
+}
+window.addEventListener('online', ()=>{ atualizarStatusSync(); if(window.SYNC.ativo) window.sincronizarPendentes(); });
+window.addEventListener('offline', atualizarStatusSync);
+setInterval(atualizarStatusSync, 8000);
+initSync();
+</script>
+
+<!-- ═══════ PWA ═══════ -->
+<script>
+if('serviceWorker' in navigator){ window.addEventListener('load', ()=>navigator.serviceWorker.register('sw.js').catch(()=>{})); }
+</script>
+</body>
+</html>
