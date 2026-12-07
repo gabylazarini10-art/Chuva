@@ -531,7 +531,7 @@ function chamarQuandoPronto(nome, args, n){ if(typeof window[nome]==='function')
 // Cópia local para funcionar offline.
 const FAZENDAS_PADRAO = ['São José 1','São José 2','Minuano'];
 const MAQUINAS_PADRAO = ['PULVERIZADOR MICRON - COMBAT 600 GT 01','PULVERIZADOR MICRON - COMBAT 600 GT 02','PULVERIZADOR JACTO - UNIPORTE 3030','PULVERIZADOR COLUMBIA - CROSS 2000 L'];
-const TIPOS_MAQUINA = ['PULVERIZADOR','TRATOR'];
+const TIPOS_MAQUINA = ['PULVERIZADOR']; // só pulverizadores (pedido da Gabi, 07/12)
 function baseDoAbastecimento(){
   // Mesmo app (mesmo endereço): aproveita o cadastro que o Abastecimento já guardou neste aparelho
   const l=lerLS('abast_listas',null), ta=lerLS('abast_talhoes',null), b=lerLS('abast_bens',null);
