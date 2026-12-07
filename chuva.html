@@ -524,13 +524,17 @@ const SENHA_PADRAO = 'lazarini2024';
 let abaAlvo = null;
 function autorizado(){ return sessionStorage.getItem('chuva_autorizado')==='1'; }
 function getSenha(){ return localStorage.getItem('chuva_senha') || SENHA_PADRAO; }
+// Mesma tela de senha do Abastecimento e das Aplicações
 function trocarMainTab(aba){
-  if(ABAS_PROTEGIDAS.includes(aba) && !autorizado()){
-    const valor = prompt('Digite a senha para acessar esta área:');
-    if(valor !== getSenha()){ if(valor!==null) alert('Senha incorreta.'); return; }
-    sessionStorage.setItem('chuva_autorizado','1');
-  }
+  if(ABAS_PROTEGIDAS.includes(aba) && !autorizado()){ abrirSenha(aba); return; }
   irParaAbaInterno(aba);
+}
+function abrirSenha(aba){ abaAlvo=aba; const i=document.getElementById('senha-input'); i.value=''; document.getElementById('senha-erro').style.display='none'; document.getElementById('modal-senha').classList.add('open'); setTimeout(()=>i.focus(),100); }
+function fecharSenha(){ document.getElementById('modal-senha').classList.remove('open'); abaAlvo=null; }
+function validarSenha(){
+  if(document.getElementById('senha-input').value===getSenha()){
+    sessionStorage.setItem('chuva_autorizado','1'); const a=abaAlvo; fecharSenha(); if(a) irParaAbaInterno(a);
+  } else document.getElementById('senha-erro').style.display='block';
 }
 function irParaAbaInterno(aba){
   ['historico','novo','analise','config'].forEach(a=>{
@@ -1012,5 +1016,18 @@ if('serviceWorker' in navigator){
   });
 }
 </script>
+<!-- MODAL: SENHA -->
+<div class="modal-bg" id="modal-senha" onclick="if(event.target===this)fecharSenha()">
+  <div class="modal" style="padding-bottom:24px">
+    <h3>🔒 Acesso restrito <button class="modal-close" onclick="fecharSenha()">✕</button></h3>
+    <p style="font-size:12px;color:var(--tx2);margin-bottom:14px">Digite a senha para acessar esta área.</p>
+    <div class="modal-field"><label>Senha</label>
+      <input class="inp" type="password" id="senha-input" autocomplete="off" onkeydown="if(event.key==='Enter')validarSenha()">
+    </div>
+    <p id="senha-erro" style="font-size:11px;color:#e74c3c;display:none;margin-bottom:8px">Senha incorreta. Tente novamente.</p>
+    <button class="btn-novo" style="width:100%;border-radius:8px;padding:12px" onclick="validarSenha()">Entrar</button>
+  </div>
+</div>
+<style>@media (min-width:860px){#modal-senha{align-items:center}#modal-senha .modal{border-radius:16px}}</style>
 </body>
 </html>
