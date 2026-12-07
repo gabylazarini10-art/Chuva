@@ -1,4 +1,4 @@
-const CACHE = 'chuva-agro-lazarini-v5';
+const CACHE = 'chuva-agro-lazarini-v6';
 const ARQUIVOS = [
   './',
   './index.html',

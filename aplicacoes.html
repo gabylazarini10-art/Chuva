@@ -462,12 +462,12 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;backgrou
         <input class="inp" type="number" inputmode="decimal" step="any" min="0" id="cfg-tal-area" placeholder="Área (ha)" style="flex:1;min-width:80px">
       </div>
       <button class="btn-novo" style="width:100%;font-size:13px;margin-top:8px" onclick="adicionarTalhao()">+ Adicionar talhão</button>
-      <p class="hint">Os talhões cadastrados no Abastecimento aparecem aqui automaticamente (🔗). Os que você adicionar aqui valem só para as aplicações.</p>
+      <p class="hint">Toque em ✏ para renomear ou mudar a área. Os talhões do Abastecimento (🔗) aparecem aqui sozinhos; renomear ou adicionar aqui vale só para as Aplicações e não muda o Abastecimento.</p>
     </div>
 
     <div class="card" style="background:#F1F8F4">
       <span class="field-label">📍 Fazendas, talhões e máquinas</span>
-      <p style="font-size:12px;color:var(--tx2);line-height:1.6">Vêm do app de <b>Abastecimento</b> (mesmo cadastro). Para incluir talhão, área ou máquina, edite lá em ⚙️ Config e aqui atualiza sozinho.</p>
+      <p style="font-size:12px;color:var(--tx2);line-height:1.6">Vêm do app de <b>Abastecimento</b> (mesmo cadastro). Talhões dá para renomear e adicionar aqui mesmo, no quadro acima. Máquinas e fazendas se cadastram no Abastecimento (⚙️ Config).</p>
       <p class="hint" id="cfg-origem"></p>
     </div>
 
@@ -558,11 +558,17 @@ window.FAZENDAS = BASE.fazendas;
 
 function getSafras(){ return (SAFRAS && SAFRAS.length) ? SAFRAS : (BASE.safras||[]); }
 let TALHOES_APL = lerLS('apl_talhoes', {}); // talhões cadastrados neste app (somam aos do Abastecimento)
+// TALHOES_APL[faz] guarda: talhões criados aqui {nome,area} e ajustes de talhões do Abastecimento {de,nome,area}
 function getTalhoes(faz){
   const norm=t=>typeof t==='object'?t:{nome:t,area:''};
-  const base=((BASE.talhoes||{})[faz]||[]).map(norm);
+  const meus=(TALHOES_APL[faz]||[]).map(norm);
+  const ajustes={}; meus.filter(t=>t.de).forEach(t=>ajustes[t.de]=t);
+  const base=((BASE.talhoes||{})[faz]||[]).map(norm).map(t=>{
+    const a=ajustes[t.nome]; if(!a) return {...t,de:t.nome};
+    return {nome:a.nome||t.nome, area:(a.area!==''&&a.area!=null)?a.area:t.area, de:t.nome, renomeado:(a.nome&&a.nome!==t.nome)?t.nome:''};
+  });
   const nomes=new Set(base.map(t=>t.nome));
-  return base.concat((TALHOES_APL[faz]||[]).map(norm).filter(t=>!nomes.has(t.nome)).map(t=>({...t,proprio:true})));
+  return base.concat(meus.filter(t=>!t.de&&!nomes.has(t.nome)).map(t=>({...t,proprio:true})));
 }
 function salvarTalhoesApl(){
   gravarLS('apl_talhoes', TALHOES_APL);
@@ -994,9 +1000,44 @@ function renderCfgTalhoes(){
   sel.innerHTML=(BASE.fazendas||[]).map(f=>`<option>${escHtml(f)}</option>`).join(''); if(v) sel.value=v;
   const faz=sel.value;
   const lista=getTalhoes(faz);
-  document.getElementById('cfg-talhoes').innerHTML = lista.length ? lista.map(t=>
-    `<div class="cfg-item"><b>${escHtml(t.nome)}</b><small>${t.area?fmtN(num(t.area))+' ha':'sem área'}</small>${t.proprio?`<button onclick='removerTalhao(${JSON.stringify(faz)},${JSON.stringify(t.nome)})' title="Remover">✕</button>`:'<small title="Vem do Abastecimento">🔗</small>'}</div>`
-  ).join('') : '<p class="hint">Nenhum talhão nesta fazenda ainda.</p>';
+  document.getElementById('cfg-talhoes').innerHTML = lista.length ? lista.map(t=>{
+    const j=x=>escHtml(JSON.stringify(x));
+    if(talhaoEditando===faz+'|'+t.nome) return `<div class="cfg-item" style="flex-wrap:wrap">
+      <input class="inp" id="edt-tal-nome" value="${escHtml(t.nome)}" style="flex:2;min-width:140px;padding:8px 10px">
+      <input class="inp" id="edt-tal-area" type="number" inputmode="decimal" step="any" min="0" value="${escHtml(t.area||'')}" placeholder="Área (ha)" style="flex:1;min-width:80px;padding:8px 10px">
+      <button onclick="salvarTalhaoEditado(${j(faz)},${j(t.nome)})" title="Salvar" style="color:var(--verde);font-weight:700">✓</button>
+      <button onclick="talhaoEditando='';renderCfgTalhoes()" title="Cancelar">↩</button></div>`;
+    return `<div class="cfg-item"><b>${escHtml(t.nome)}${t.renomeado?`<br><small style="font-weight:400">antes: ${escHtml(t.renomeado)}</small>`:''}</b><small>${t.area?fmtN(num(t.area))+' ha':'sem área'}</small>`+
+      `<button onclick="talhaoEditando=${j(faz+'|'+t.nome)};renderCfgTalhoes()" title="Renomear / mudar área">✏</button>`+
+      (t.proprio?`<button onclick="removerTalhao(${j(faz)},${j(t.nome)})" title="Remover">✕</button>`:'<small title="Vem do Abastecimento">🔗</small>')+`</div>`;
+  }).join('') : '<p class="hint">Nenhum talhão nesta fazenda ainda.</p>';
+}
+let talhaoEditando='';
+function salvarTalhaoEditado(faz,nomeAtual){
+  const t=getTalhoes(faz).find(x=>x.nome===nomeAtual); if(!t) return;
+  const nome=document.getElementById('edt-tal-nome').value.trim();
+  const area=document.getElementById('edt-tal-area').value.trim();
+  if(!nome){ alert('Digite o nome do talhão.'); return; }
+  if(nome.toLowerCase()!==nomeAtual.toLowerCase() && getTalhoes(faz).some(x=>x.nome.toLowerCase()===nome.toLowerCase())){ alert('Já existe um talhão com esse nome nesta fazenda.'); return; }
+  const lista=TALHOES_APL[faz]=(TALHOES_APL[faz]||[]).map(x=>typeof x==='object'?x:{nome:x,area:''});
+  if(t.proprio){ const m=lista.find(x=>!x.de&&x.nome===nomeAtual); if(m){ m.nome=nome; m.area=area; } }
+  else { const m=lista.find(x=>x.de===t.de); if(m){ m.nome=nome; m.area=area; } else lista.push({de:t.de, nome, area}); }
+  salvarTalhoesApl();
+  if(nome!==nomeAtual) renomearTalhaoNasAplicacoes(faz,nomeAtual,nome);
+  talhaoEditando=''; renderConfig();
+}
+// Aplicações já lançadas passam a mostrar o nome novo
+function renomearTalhaoNasAplicacoes(faz,de,para){
+  const hist=getHist(); const mudou=[];
+  hist.forEach(r=>{
+    if(r.fazenda!==faz) return; let m=false;
+    if((r.talhoes||[]).includes(de)){ r.talhoes=r.talhoes.map(x=>x===de?para:x); m=true; }
+    if(r.talhoesLivre===de){ r.talhoesLivre=para; m=true; }
+    if(m){ r.editadoEm=new Date().toISOString(); mudou.push(r); }
+  });
+  if(!mudou.length) return;
+  setHist(hist);
+  mudou.forEach(r=>{ marcarPendente(r); chamarQuandoPronto('enviarParaFirebase',[r],5); });
 }
 function adicionarTalhao(){
   const faz=document.getElementById('cfg-tal-fazenda').value;
@@ -1011,7 +1052,7 @@ function adicionarTalhao(){
 }
 function removerTalhao(faz,nome){
   if(!confirm('Remover '+nome+' de '+faz+'?')) return;
-  TALHOES_APL[faz]=(TALHOES_APL[faz]||[]).filter(t=>t.nome!==nome);
+  TALHOES_APL[faz]=(TALHOES_APL[faz]||[]).filter(t=>t.de||t.nome!==nome);
   salvarTalhoesApl(); renderConfig();
 }
 function adicionarProduto(){
