@@ -307,7 +307,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;backgrou
     </div>
     <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px">
       <button class="btn-novo" style="font-size:12px;padding:9px 14px;flex:1" onclick="exportarExcel()">📊 Relatório em Excel</button>
-      <button class="btn-novo" style="font-size:12px;padding:9px 14px;flex:1;background:#fff;color:var(--verde);border:1.5px solid var(--verde)" onclick="exportarPDF()">📄 Relatório em PDF</button>
+      <button class="btn-novo" style="font-size:12px;padding:9px 14px;flex:1;background:#fff;color:var(--verde);border:1.5px solid var(--verde)" id="btn-pdf" onclick="exportarPDF()">📄 Relatório em PDF</button>
     </div>
     <p class="hint" style="margin:-4px 0 8px">O relatório sai com os filtros que estiverem escolhidos acima.</p>
     <div class="hist-count" id="hist-count-main"></div>
@@ -966,21 +966,60 @@ function exportarExcel(){
   a.href=URL.createObjectURL(new Blob(['﻿'+html],{type:'application/vnd.ms-excel;charset=utf-8'}));
   a.download='relatorio_aplicacoes_'+hojeISO()+'.xls'; a.click();
 }
-function exportarPDF(){
+// PDF gerado como arquivo (window.print não funciona no app instalado no celular)
+function carregarScript(src){ return new Promise((ok,erro)=>{ if(document.querySelector(`script[src="${src}"]`)) return ok(); const t=document.createElement('script'); t.src=src; t.onload=ok; t.onerror=()=>erro(new Error('não carregou '+src)); document.head.appendChild(t); }); }
+async function libPDF(){
+  if(!(window.jspdf&&window.jspdf.jsPDF)) await carregarScript('lib/jspdf.umd.min.js');
+  const {jsPDF}=window.jspdf;
+  if(!jsPDF.API.autoTable) await carregarScript('lib/jspdf.plugin.autotable.min.js');
+  return jsPDF;
+}
+function logoDataURL(){ return new Promise(ok=>{ const im=new Image(); im.onload=()=>{ try{ const c=document.createElement('canvas'); c.width=im.naturalWidth; c.height=im.naturalHeight; c.getContext('2d').drawImage(im,0,0); ok({url:c.toDataURL('image/jpeg',0.9),w:im.naturalWidth,h:im.naturalHeight}); }catch(e){ ok(null); } }; im.onerror=()=>ok(null); im.src='logo.jpg'; }); }
+async function exportarPDF(){
   const d=dadosRelatorioApl();
-  if(!d.dados.length){ alert('Nenhuma aplicação no filtro.'); return; }
-  const el=document.getElementById('rel-apl');
-  el.innerHTML=`<div class="rel-topo"><img src="logo.jpg" alt=""><div><h1>Relatório de aplicações</h1><div class="rel-filtro">${escHtml(d.filtro)}</div></div></div>
-    <p><b>${d.dados.length}</b> aplicações · <b>${fmtN(d.area)} ha</b> aplicados · gerado em ${fmtData(hojeISO())}</p>
-    <h2>Total por produto</h2>`+tabelaHTML(CAB_PRODUTOS, linhasProdutos(d),[2,3,4])+
-    `<h2>Por fazenda</h2>`+tabelaHTML(['Fazenda','Aplicações','Área (ha)'], Object.entries(d.porFaz).sort().map(([f,v])=>[f,v.n,fmtN(v.area)]),[1,2])+
-    `<h2>Aplicações</h2>`+tabelaHTML(CAB_DETALHE, linhasDetalhe(d),[4,7,9,10]);
-  document.body.classList.add('imprimindo-rel');
-  const fim=()=>{ document.body.classList.remove('imprimindo-rel'); window.removeEventListener('afterprint',fim); };
-  window.addEventListener('afterprint',fim);
-  const img=el.querySelector('img');
-  const ir=()=>setTimeout(()=>window.print(),100);
-  if(img && !img.complete){ img.onload=ir; img.onerror=ir; } else ir();
+  if(!d.dados.length){ alert('Nenhuma aplicação no filtro. Mude os filtros do Histórico e tente de novo.'); return; }
+  const btn=document.getElementById('btn-pdf'); const txt=btn?btn.textContent:'';
+  if(btn){ btn.disabled=true; btn.textContent='⏳ Gerando PDF...'; }
+  try{
+    const jsPDF=await libPDF();
+    const doc=new jsPDF({orientation:'landscape',unit:'mm',format:'a4'});
+    const W=doc.internal.pageSize.getWidth(), M=12; let y=M;
+    const logo=await logoDataURL();
+    if(logo){ const h=14, w=h*logo.w/logo.h; doc.addImage(logo.url,'JPEG',M,y,w,h); }
+    const x0=logo?M+26:M;
+    doc.setFont('helvetica','bold'); doc.setFontSize(15); doc.setTextColor(28,28,28); doc.text('Relatório de aplicações',x0,y+6);
+    doc.setFont('helvetica','normal'); doc.setFontSize(9); doc.setTextColor(80,80,80);
+    doc.text(doc.splitTextToSize(d.filtro, W-x0-M), x0, y+11);
+    y+=18; doc.setDrawColor(45,106,79); doc.setLineWidth(0.6); doc.line(M,y,W-M,y); y+=6;
+    doc.setFontSize(10); doc.setTextColor(28,28,28);
+    doc.text(`${d.dados.length} aplicações · ${fmtN(d.area)} ha aplicados · gerado em ${fmtData(hojeISO())}`, M, y); y+=4;
+    const estilo={styles:{fontSize:8,cellPadding:1.6,overflow:'linebreak'},headStyles:{fillColor:[45,106,79],textColor:255,fontStyle:'bold'},alternateRowStyles:{fillColor:[245,244,240]},margin:{left:M,right:M}};
+    const titulo=(t)=>{ y=(doc.lastAutoTable?doc.lastAutoTable.finalY:y)+7; if(y>185){ doc.addPage(); y=M+4; } doc.setFont('helvetica','bold'); doc.setFontSize(11); doc.setTextColor(45,106,79); doc.text(t,M,y); doc.setFont('helvetica','normal'); y+=2; };
+    const dir=(idx)=>Object.fromEntries(idx.map(i=>[i,{halign:'right'}]));
+    titulo('Total por produto');
+    doc.autoTable({...estilo,startY:y,head:[CAB_PRODUTOS],body:linhasProdutos(d).map(l=>l.map(String)),columnStyles:dir([2,3,4])});
+    titulo('Por fazenda');
+    doc.autoTable({...estilo,startY:y,head:[['Fazenda','Aplicações','Área (ha)']],body:Object.entries(d.porFaz).sort().map(([f,v])=>[f,String(v.n),fmtN(v.area)]),columnStyles:dir([1,2]),tableWidth:120});
+    titulo('Aplicações');
+    doc.autoTable({...estilo,startY:y,head:[CAB_DETALHE],body:linhasDetalhe(d).map(l=>l.map(x=>String(x??''))),columnStyles:{...dir([4,7,9,10]),3:{cellWidth:24},11:{cellWidth:30}},styles:{...estilo.styles,fontSize:7}});
+    const n=doc.internal.getNumberOfPages();
+    for(let i=1;i<=n;i++){ doc.setPage(i); doc.setFontSize(8); doc.setTextColor(150); doc.text(`Agro Lazarini · página ${i} de ${n}`, W-M, doc.internal.pageSize.getHeight()-6, {align:'right'}); }
+    const nome='relatorio_aplicacoes_'+hojeISO()+'.pdf';
+    const blob=doc.output('blob');
+    const arq=(typeof File==='function')?new File([blob],nome,{type:'application/pdf'}):null;
+    const celular=window.matchMedia&&matchMedia('(pointer:coarse)').matches;
+    if(celular && arq && navigator.canShare && navigator.canShare({files:[arq]})){
+      try{ await navigator.share({files:[arq],title:'Relatório de aplicações'}); return; }
+      catch(e){ if(e&&e.name==='AbortError') return; }
+    }
+    const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=nome; document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(()=>URL.revokeObjectURL(a.href),60000);
+  }catch(e){
+    console.warn(e);
+    alert('Não consegui gerar o PDF agora ('+(e&&e.message||e)+'). Verifique a internet e tente de novo, ou use o Relatório em Excel.');
+  }finally{
+    if(btn){ btn.disabled=false; btn.textContent=txt; }
+  }
 }
 
 // ══════════ CONFIG: PRODUTOS E SAFRAS ══════════

@@ -1,4 +1,4 @@
-const CACHE = 'chuva-agro-lazarini-v6';
+const CACHE = 'chuva-agro-lazarini-v7';
 const ARQUIVOS = [
   './',
   './index.html',
@@ -7,7 +7,9 @@ const ARQUIVOS = [
   './logo.jpg',
   './manifest.json',
   './icon-192.png',
-  './icon-512.png'
+  './icon-512.png',
+  './lib/jspdf.umd.min.js',
+  './lib/jspdf.plugin.autotable.min.js'
 ];
 
 self.addEventListener('install', e=>{
