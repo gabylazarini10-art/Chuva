@@ -462,7 +462,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;backgrou
         <input class="inp" type="number" inputmode="decimal" step="any" min="0" id="cfg-tal-area" placeholder="Área (ha)" style="flex:1;min-width:80px">
       </div>
       <button class="btn-novo" style="width:100%;font-size:13px;margin-top:8px" onclick="adicionarTalhao()">+ Adicionar talhão</button>
-      <p class="hint">Toque em ✏ para renomear ou mudar a área. Os talhões do Abastecimento (🔗) aparecem aqui sozinhos; renomear ou adicionar aqui vale só para as Aplicações e não muda o Abastecimento.</p>
+      <p class="hint">Toque em ✏ para renomear ou mudar a área, e em 🗑 para excluir (dá para restaurar depois em "Talhões excluídos"). Os talhões do Abastecimento (🔗) aparecem aqui sozinhos; renomear ou adicionar aqui vale só para as Aplicações e não muda o Abastecimento.</p>
     </div>
 
     <div class="card" style="background:#F1F8F4">
@@ -565,11 +565,14 @@ function getTalhoes(faz){
   const ajustes={}; meus.filter(t=>t.de).forEach(t=>ajustes[t.de]=t);
   const base=((BASE.talhoes||{})[faz]||[]).map(norm).map(t=>{
     const a=ajustes[t.nome]; if(!a) return {...t,de:t.nome};
+    if(a.excluido) return null;
     return {nome:a.nome||t.nome, area:(a.area!==''&&a.area!=null)?a.area:t.area, de:t.nome, renomeado:(a.nome&&a.nome!==t.nome)?t.nome:''};
-  });
+  }).filter(Boolean);
   const nomes=new Set(base.map(t=>t.nome));
   return base.concat(meus.filter(t=>!t.de&&!nomes.has(t.nome)).map(t=>({...t,proprio:true})));
 }
+// Talhões do Abastecimento excluídos nas Aplicações (para poder restaurar)
+function talhoesExcluidos(faz){ return (TALHOES_APL[faz]||[]).filter(t=>typeof t==='object'&&t.de&&t.excluido); }
 function salvarTalhoesApl(){
   gravarLS('apl_talhoes', TALHOES_APL);
   chamarQuandoPronto('salvarConfigRemoto', ['talhoes', TALHOES_APL], 5);
@@ -1048,8 +1051,12 @@ function renderCfgTalhoes(){
       <button onclick="talhaoEditando='';renderCfgTalhoes()" title="Cancelar">↩</button></div>`;
     return `<div class="cfg-item"><b>${escHtml(t.nome)}${t.renomeado?`<br><small style="font-weight:400">antes: ${escHtml(t.renomeado)}</small>`:''}</b><small>${t.area?fmtN(num(t.area))+' ha':'sem área'}</small>`+
       `<button onclick="talhaoEditando=${j(faz+'|'+t.nome)};renderCfgTalhoes()" title="Renomear / mudar área">✏</button>`+
-      (t.proprio?`<button onclick="removerTalhao(${j(faz)},${j(t.nome)})" title="Remover">✕</button>`:'<small title="Vem do Abastecimento">🔗</small>')+`</div>`;
+      `<button onclick="removerTalhao(${j(faz)},${j(t.nome)})" title="Excluir talhão">🗑</button>`+
+      (t.proprio?'':'<small title="Vem do Abastecimento">🔗</small>')+`</div>`;
   }).join('') : '<p class="hint">Nenhum talhão nesta fazenda ainda.</p>';
+  const exc=talhoesExcluidos(faz);
+  document.getElementById('cfg-talhoes').innerHTML += exc.length ? `<details style="margin-top:8px"><summary style="font-size:12px;color:var(--tx2);cursor:pointer">Talhões excluídos (${exc.length})</summary>`+
+    exc.map(t=>`<div class="cfg-item" style="opacity:.7"><b>${escHtml(t.nome||t.de)}</b><button onclick="restaurarTalhao(${escHtml(JSON.stringify(faz))},${escHtml(JSON.stringify(t.de))})" title="Restaurar" style="font-size:12px;color:var(--verde);font-weight:600">↺ Restaurar</button></div>`).join('')+'</details>' : '';
 }
 let talhaoEditando='';
 function salvarTalhaoEditado(faz,nomeAtual){
@@ -1090,9 +1097,17 @@ function adicionarTalhao(){
   renderConfig();
 }
 function removerTalhao(faz,nome){
-  if(!confirm('Remover '+nome+' de '+faz+'?')) return;
-  TALHOES_APL[faz]=(TALHOES_APL[faz]||[]).filter(t=>t.de||t.nome!==nome);
-  salvarTalhoesApl(); renderConfig();
+  const t=getTalhoes(faz).find(x=>x.nome===nome); if(!t) return;
+  const usos=getHist().filter(r=>r.fazenda===faz&&((r.talhoes||[]).includes(nome)||r.talhoesLivre===nome)).length;
+  if(!confirm(`Excluir o talhão "${nome}" (${faz})?\n\nEle some da lista para novas aplicações.`+(usos?`\nAs ${usos} aplicação(ões) já lançadas nele continuam no histórico.`:''))) return;
+  const lista=TALHOES_APL[faz]=(TALHOES_APL[faz]||[]).map(x=>typeof x==='object'?x:{nome:x,area:''});
+  if(t.proprio){ TALHOES_APL[faz]=lista.filter(x=>x.de||x.nome!==nome); }
+  else { const m=lista.find(x=>x.de===t.de); if(m){ m.excluido=true; } else lista.push({de:t.de,nome:t.de,area:'',excluido:true}); }
+  salvarTalhoesApl(); talhaoEditando=''; renderConfig();
+}
+function restaurarTalhao(faz,de){
+  const m=(TALHOES_APL[faz]||[]).find(x=>typeof x==='object'&&x.de===de); if(!m) return;
+  delete m.excluido; salvarTalhoesApl(); renderConfig();
 }
 function adicionarProduto(){
   const nome=document.getElementById('cfg-prod-nome').value.trim().toUpperCase();
